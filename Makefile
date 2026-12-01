@@ -9,7 +9,7 @@ PHPSTAN  = php -d memory_limit=1G tools/phpstan/vendor/bin/phpstan
 PHP_LINT_DIRS = app config lang public scripts templates tests demo-seed.php demo-seed-mysql.php
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build restart logs shell migrate seed test lint php-lint phpstan phpstan-tools phpstan-baseline
+.PHONY: help up down build restart logs shell migrate seed seed-demo test lint php-lint phpstan phpstan-tools phpstan-baseline
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-18s %s\n", $$1, $$2}'
@@ -39,6 +39,9 @@ migrate: ## Apply pending database migrations
 
 seed: ## Migrate, then (re)create test businesses A and B with users, services, customers and bookings
 	$(EXEC) php scripts/seed-dev.php
+
+seed-demo: ## (Re)create the "Szalon Minta" hairdresser demo business (after make seed)
+	$(EXEC) php scripts/seed-demo-hairdresser.php
 
 test: ## Run PHPUnit against a disposable MySQL (never the dev database). Extra args: make test ARGS="--filter X"
 	$(COMPOSE) --profile tools run --rm tools php scripts/test-isolated.php --mysql-image=$(MYSQL_IMAGE) $(ARGS)
