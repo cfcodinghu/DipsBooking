@@ -3185,6 +3185,13 @@ body {
   margin-bottom: 0.5rem;
 }
 
+/* AGPL §13 source link stays visible inside the embed, but small and quiet */
+.vb-embed-mode .vb-book-source {
+  padding: 0.25rem 1rem 0.5rem;
+  font-size: 0.625rem;
+  opacity: 0.8;
+}
+
 /* ════════════════════════════════════════════════════════════════
    RTL SUPPORT — dir="rtl"
    ────────────────────────────────────────────────────────────────
@@ -3390,6 +3397,7 @@ body {
   .vb-book-tz-bar { padding-inline: 20px; }
   .vb-book-footer, .vb-book-source { padding-inline: 20px; }
   .vb-book-finder-controls { grid-template-columns: 1fr; }
+  .vb-book-theme-toggle { width: 44px; height: 44px; }
 }
 @media (max-width: 420px) {
   .vb-book-object-facts { grid-template-columns: 1fr; }

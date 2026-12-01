@@ -7002,3 +7002,12 @@
 @media (max-width: 768px) {
     .vb-row-actions > summary, .vb-row-actions-menu > a, .vb-row-actions-menu button { min-height: 44px; }
 }
+/* Mobile polish (docs/MOBILE-AUDIT.md): keep table toolbars inside 375px and give calendar controls 44px targets */
+@media (max-width: 768px) {
+    .vb-table-toolbar { flex-wrap: wrap; }
+    .vb-table-toolbar .vb-filter-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .vb-table-toolbar-right, .vb-table-toolbar-filters, .vb-filter-form { flex-wrap: wrap; }
+    .vb-filter-tab { min-height: 44px; }
+    .vb-calendar-nav-arrows .vb-btn-icon { width: 44px; height: 44px; }
+    .vb-segmented-item { display: inline-flex; align-items: center; min-height: 44px; }
+}

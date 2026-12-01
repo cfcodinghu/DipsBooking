@@ -1337,11 +1337,11 @@
             <a href="<?= htmlspecialchars(brand_url(), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><?= htmlspecialchars(app_name(), ENT_QUOTES, 'UTF-8') ?></a>
         </footer>
         <?php endif; ?>
-        <!-- AGPL-3.0 §13 source link: always shown, independent of the "Powered by" setting -->
+        <?php endif; ?>
+        <!-- AGPL-3.0 §13 source link: always shown (also in embed mode), independent of the "Powered by" setting -->
         <p class="vb-book-source" x-show="!isLoading">
             <a href="<?= e(source_url()) ?>" target="_blank" rel="noopener"><?= __('booking.footer.source_code') ?></a>
         </p>
-        <?php endif; ?>
     </div>
 
     <!-- Tenant config for JS -->
