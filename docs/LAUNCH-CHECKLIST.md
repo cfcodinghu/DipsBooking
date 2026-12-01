@@ -46,6 +46,7 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | B10 | A seed és a demo soha nem fut: nincs `.demo`; `seed-dev.php`, `demo-seed*.php`, `test-isolated.php`, `make` nem fut a szerveren | Üzemeltető | `ls -a` nem mutat `.demo`-t; a telepítési jegyzőkönyvben nincs ilyen parancs | Igen | RB 4, 7 |
 | B11 | Cron 5 percenként (`/cron/run?token=…`), a crontab mások által nem olvasható | Üzemeltető | Az Ütemező oldalon a legutóbbi futás ideje frissül | Igen | RB 9 |
 | B12 | Folyamat arra, ha élesben a `main`-től eltérő kód (hotfix) fut: annak forrása is közzétéve | Fejlesztő + Üzemeltető | Leírt folyamat (címke/ág a forkban) | Nem — induláskor a `main` fut (B1), a forrását a B6 közzéteszi; a folyamat az első hotfix előtt kell | RB 7, NyK 8 |
+| B13 | `X-Forwarded-Proto` megbízhatósága: a `Request::isSecure` ennek a fejlécnek ellenőrzés nélkül hisz | Üzemeltető | Az alkalmazás csak az Nginxen át érhető el (a PHP-FPM unix socketen vagy csak localhoston / belső hálózaton hallgat); az Nginx mindig felülírja az `X-Forwarded-Proto` és `X-Forwarded-For` fejlécet (`fastcgi_param HTTP_X_FORWARDED_PROTO $scheme;`, `fastcgi_param HTTP_X_FORWARDED_FOR $remote_addr;`), a klienstől kapottat nem továbbítja — a DEPLOY-NOTES Nginx példája szerint | Igen | DEPLOY-NOTES „`X-Forwarded-Proto`”, RB 5 |
 
 ## C) Adatbázis
 

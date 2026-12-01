@@ -146,6 +146,9 @@ server {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         fastcgi_param DOCUMENT_ROOT $realpath_root;
+        # A kliens által küldött értéket mindig felülírjuk (Request::isSecure megbízik benne): DEPLOY-NOTES.
+        fastcgi_param HTTP_X_FORWARDED_PROTO $scheme;
+        fastcgi_param HTTP_X_FORWARDED_FOR $remote_addr;
     }
 
     location ~ /\. {
