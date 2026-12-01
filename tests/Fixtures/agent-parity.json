@@ -2384,7 +2384,7 @@
     },
     "POST /api/{slug}/bookings": {
       "handler": "App\\Controllers\\Booking\\BookingApiController::createBooking",
-      "source_hash": "e4e20d55bd062515976398c07dc861d3236bfa489e5363f902666ace2ef68bf9",
+      "source_hash": "3d3e2b6c8f41720801363311080c5d5d4df2ec394af2f568f661b561bd7f83fb",
       "disposition": "operation",
       "operations": [
         "public_booking_create"
@@ -2653,13 +2653,14 @@
     },
     "GET /api/agent/v1/tenants": {
       "handler": "App\\Controllers\\AgentApi\\ResourceController::tenants",
-      "source_hash": "989c7bba9e0d08da22555ef19db6407ef282e76651a40d8571677fea15b1d714",
+      "source_hash": "147866d7b5bc29ed9e304876c8b1c4119646a49bd9a68925453006f0c8c127c5",
       "disposition": "transport",
       "operations": [
         "businesses_list"
       ],
-      "rationale": "Legacy v1 read projection remains bounded and read-only; v2 supplies the full shared operation.",
+      "rationale": "Legacy v1 read projection, off unless AGENT_API_V1_ENABLED=true; when on it is read-only and bounded to the key's own business (docs/DECISIONS.md, D1). v2 supplies the full shared operation.",
       "tests": [
+        "tests/Integration/AgentApiV1TenantIsolationTest.php",
         "tests/Integration/AgentV1ContractTest.php",
         "tests/Integration/BusinessOperationsTest.php",
         "tests/Integration/OperationContractCoverageTest.php",
@@ -2668,13 +2669,14 @@
     },
     "GET /api/agent/v1/bookings": {
       "handler": "App\\Controllers\\AgentApi\\ResourceController::bookings",
-      "source_hash": "7bc7c21a0d9e241f60513a8729633e05f8532e74912ae141db0bf5631454c750",
+      "source_hash": "6500dbd406681ddfaa8d3399e089a606819c537733f62bffcc915a985cd5ca76",
       "disposition": "transport",
       "operations": [
         "bookings_list"
       ],
-      "rationale": "Legacy v1 read projection remains bounded and read-only; v2 supplies the full shared operation.",
+      "rationale": "Legacy v1 read projection, off unless AGENT_API_V1_ENABLED=true; when on it is read-only and bounded to the key's own business (docs/DECISIONS.md, D1). v2 supplies the full shared operation.",
       "tests": [
+        "tests/Integration/AgentApiV1TenantIsolationTest.php",
         "tests/Integration/AgentV1ContractTest.php",
         "tests/Integration/BookingDirectAuthorizationTest.php",
         "tests/Integration/BookingOperationContractCoverageTest.php",
@@ -2685,13 +2687,14 @@
     },
     "GET /api/agent/v1/services": {
       "handler": "App\\Controllers\\AgentApi\\ResourceController::services",
-      "source_hash": "e7125bc2c426a898178aea3ac4e50ab0cf59e3c6a20c0e5b54ec2563c434a554",
+      "source_hash": "9eacf8f7c24f6b6bd1365bea0558185b8c0052cc9f7c87b5520e0f71cd536515",
       "disposition": "transport",
       "operations": [
         "services_list"
       ],
-      "rationale": "Legacy v1 read projection remains bounded and read-only; v2 supplies the full shared operation.",
+      "rationale": "Legacy v1 read projection, off unless AGENT_API_V1_ENABLED=true; when on it is read-only and bounded to the key's own business (docs/DECISIONS.md, D1). v2 supplies the full shared operation.",
       "tests": [
+        "tests/Integration/AgentApiV1TenantIsolationTest.php",
         "tests/Integration/AgentV1ContractTest.php",
         "tests/Integration/CatalogOperationsTest.php",
         "tests/Integration/OperationContractCoverageTest.php",
@@ -2700,13 +2703,14 @@
     },
     "GET /api/agent/v1/availability": {
       "handler": "App\\Controllers\\AgentApi\\ResourceController::availability",
-      "source_hash": "4117ae749fa97e6275fdb65f529a398ee65bec98b1d3c0dc4134fc2ba167be79",
+      "source_hash": "013871719e6e9d8a55bbd3955fbcdcda059da4afd350016c44edecc0d15dc7a3",
       "disposition": "transport",
       "operations": [
         "schedule_get"
       ],
-      "rationale": "Legacy v1 read projection remains bounded and read-only; v2 supplies the full shared operation.",
+      "rationale": "Legacy v1 read projection, off unless AGENT_API_V1_ENABLED=true; when on it is read-only and bounded to the key's own business (docs/DECISIONS.md, D1). v2 supplies the full shared operation.",
       "tests": [
+        "tests/Integration/AgentApiV1TenantIsolationTest.php",
         "tests/Integration/AgentV1ContractTest.php",
         "tests/Integration/AvailabilityManagementTest.php",
         "tests/Integration/CatalogOperationsTest.php",

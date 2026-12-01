@@ -339,7 +339,7 @@ CREATE TABLE events (
 )
 ");
 
-// 010: api_keys
+// 010: api_keys (+ 043: tenant_id binding)
 $pdo->exec("
 CREATE TABLE api_keys (
     id TEXT PRIMARY KEY,
@@ -348,6 +348,7 @@ CREATE TABLE api_keys (
     key_prefix TEXT NOT NULL,
     scopes TEXT NOT NULL DEFAULT '[]',
     role TEXT NOT NULL DEFAULT 'viewer',
+    tenant_id TEXT DEFAULT NULL,
     is_active INTEGER NOT NULL DEFAULT 1,
     last_used_at TEXT DEFAULT NULL,
     expires_at TEXT DEFAULT NULL,

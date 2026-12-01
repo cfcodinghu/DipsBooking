@@ -11,6 +11,7 @@ use App\Engine\Request;
 use App\Engine\Response;
 use App\Middleware\AuthMiddleware;
 use PHPUnit\Framework\TestCase;
+use Tests\Integration\TestFixtures;
 
 /**
  * Tests for AuthMiddleware.
@@ -83,20 +84,13 @@ final class AuthMiddlewareTest extends TestCase
 
     public function testAuthenticatedBusinessUserPassesOnTenantRoute(): void
     {
-        $this->requireDatabase();
-        $_SESSION['auth_type'] = 'business_user';
-        $_SESSION['auth_id'] = '01HABC5678901234UVWXYZ';
-        $_SESSION['auth_name'] = 'Bob';
-        $_SESSION['auth_email'] = 'bob@salon.com';
-        $_SESSION['auth_tenant_id'] = '01HTENANT123456789ABC';
-        $_SESSION['auth_role'] = 'owner';
-        $_SESSION['_last_activity'] = time();
+        $this->signInFixtureMember();
 
-        $_SERVER['REQUEST_URI'] = '/admin/tenants/01HTENANT123456789ABC';
+        $_SERVER['REQUEST_URI'] = '/admin/tenants/' . TestFixtures::BUSINESS_TENANT_ID;
 
         $middleware = new AuthMiddleware();
         $request = new Request();
-        $request->setAttribute('tenant_id', '01HTENANT123456789ABC');
+        $request->setAttribute('tenant_id', TestFixtures::BUSINESS_TENANT_ID);
         $response = $middleware->handle($request, fn($r) => Response::html('Tenant Page', 200));
 
         $this->assertSame(200, $response->getStatusCode());
@@ -104,13 +98,7 @@ final class AuthMiddlewareTest extends TestCase
 
     public function testBusinessUserOnOperatorRouteGets403(): void
     {
-        $_SESSION['auth_type'] = 'business_user';
-        $_SESSION['auth_id'] = '01HABC5678901234UVWXYZ';
-        $_SESSION['auth_name'] = 'Bob';
-        $_SESSION['auth_email'] = 'bob@salon.com';
-        $_SESSION['auth_tenant_id'] = '01HTENANT123456789ABC';
-        $_SESSION['auth_role'] = 'owner';
-        $_SESSION['_last_activity'] = time();
+        $this->signInFixtureMember();
 
         $_SERVER['REQUEST_URI'] = '/admin/settings';
 
@@ -123,14 +111,7 @@ final class AuthMiddlewareTest extends TestCase
 
     public function testBusinessUserOnWrongTenantGets403(): void
     {
-        $this->requireDatabase();
-        $_SESSION['auth_type'] = 'business_user';
-        $_SESSION['auth_id'] = '01HABC5678901234UVWXYZ';
-        $_SESSION['auth_name'] = 'Bob';
-        $_SESSION['auth_email'] = 'bob@salon.com';
-        $_SESSION['auth_tenant_id'] = '01HTENANT123456789ABC';
-        $_SESSION['auth_role'] = 'owner';
-        $_SESSION['_last_activity'] = time();
+        $this->signInFixtureMember();
 
         $_SERVER['REQUEST_URI'] = '/admin/tenants/01HDIFFERENT_TENANT999';
 
@@ -155,5 +136,71 @@ final class AuthMiddlewareTest extends TestCase
         $response = $middleware->handle($request, fn($r) => Response::html('Dashboard', 200));
 
         $this->assertSame(302, $response->getStatusCode());
+    }
+
+    public function testDeactivatedMemberSessionIsEndedOnNextRequest(): void
+    {
+        $this->signInFixtureMember();
+        Database::execute('UPDATE `business_users` SET `is_active` = 0 WHERE `id` = ?', [TestFixtures::BUSINESS_USER_ID]);
+        try {
+            $_SERVER['REQUEST_URI'] = '/admin/tenants/' . TestFixtures::BUSINESS_TENANT_ID . '/services';
+            $request = new Request();
+            $request->setAttribute('tenant_id', TestFixtures::BUSINESS_TENANT_ID);
+            $response = (new AuthMiddleware())->handle($request, fn($r) => Response::html('Services', 200));
+
+            $this->assertSame(302, $response->getStatusCode());
+            $this->assertArrayNotHasKey('auth_id', $_SESSION, 'The withdrawn session must be cleared.');
+        } finally {
+            TestFixtures::provision();
+        }
+    }
+
+    public function testRevokedMemberJsonRequestGets401(): void
+    {
+        $this->signInFixtureMember();
+        $_SESSION['auth_tenant_id'] = '01HNOTAMEMBEROFTHIS000000';
+        $_SERVER['REQUEST_URI'] = '/admin/tenants/01HNOTAMEMBEROFTHIS000000/calendar';
+        $_SERVER['HTTP_ACCEPT'] = 'application/json';
+        try {
+            $request = new Request();
+            $request->setAttribute('tenant_id', '01HNOTAMEMBEROFTHIS000000');
+            $response = (new AuthMiddleware())->handle($request, fn($r) => Response::json(['data' => 'leak'], 200));
+
+            $this->assertSame(401, $response->getStatusCode());
+            $this->assertStringNotContainsString('leak', $response->getBody());
+        } finally {
+            unset($_SERVER['HTTP_ACCEPT']);
+        }
+    }
+
+    public function testSessionRoleFollowsTheDatabase(): void
+    {
+        $this->signInFixtureMember();
+        Database::execute("UPDATE `business_users` SET `role` = 'manager' WHERE `id` = ?", [TestFixtures::BUSINESS_USER_ID]);
+        try {
+            $_SERVER['REQUEST_URI'] = '/admin/tenants/' . TestFixtures::BUSINESS_TENANT_ID;
+            $request = new Request();
+            $request->setAttribute('tenant_id', TestFixtures::BUSINESS_TENANT_ID);
+            (new AuthMiddleware())->handle($request, fn($r) => Response::html('Dashboard', 200));
+
+            $this->assertSame('manager', $_SESSION['auth_role']);
+            $this->assertFalse(Auth::canManageTenant());
+        } finally {
+            TestFixtures::provision();
+        }
+    }
+
+    /** A real, active fixture member: the middleware re-reads membership from the database. */
+    private function signInFixtureMember(): void
+    {
+        $this->requireDatabase();
+        TestFixtures::provision();
+        $_SESSION['auth_type'] = 'business_user';
+        $_SESSION['auth_id'] = TestFixtures::BUSINESS_USER_ID;
+        $_SESSION['auth_name'] = 'Test Business User';
+        $_SESSION['auth_email'] = TestFixtures::BUSINESS_EMAIL;
+        $_SESSION['auth_tenant_id'] = TestFixtures::BUSINESS_TENANT_ID;
+        $_SESSION['auth_role'] = 'owner';
+        $_SESSION['_last_activity'] = time();
     }
 }

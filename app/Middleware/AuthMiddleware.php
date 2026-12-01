@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
+use App\Application\Shared\Access;
 use App\Engine\Auth;
 use App\Engine\Request;
 use App\Engine\Response;
@@ -33,6 +34,7 @@ final class AuthMiddleware
     private const OPERATOR_ONLY_PREFIXES = [
         '/admin/settings',
         '/admin/deletion-queue',
+        '/admin/updates',
     ];
 
     public function handle(Request $request, callable $next): Response
@@ -43,6 +45,20 @@ final class AuthMiddleware
         // Not authenticated → redirect to login
         if (!Auth::check()) {
             return Response::redirect('/admin/login');
+        }
+
+        // A business member's access is re-read from the database on every
+        // request (docs/DECISIONS.md, D2): a deactivated, removed or moved
+        // member loses the session, and a role change applies immediately.
+        if (Auth::isBusinessUser()) {
+            $role = Access::sessionMember((string) $_SESSION['auth_id'], (string) ($_SESSION['auth_tenant_id'] ?? ''));
+            if ($role === null) {
+                Auth::clearSession();
+                return $request->isJson()
+                    ? Response::json(['error' => 'unauthorized'], 401)
+                    : Response::redirect('/admin/login');
+            }
+            $_SESSION['auth_role'] = $role;
         }
 
         // Resolve admin locale BEFORE dispatching to the controller,

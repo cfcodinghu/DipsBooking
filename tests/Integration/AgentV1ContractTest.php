@@ -11,6 +11,8 @@ final class AgentV1ContractTest extends TestCase
     public function testNegativeLimitsAreRejectedBeforeSql():void
     {
         $_GET=['tenant_id'=>TestFixtures::BUSINESS_TENANT_ID,'limit'=>'-1'];$r=new Request();$r->setAttribute('api_scopes',['bookings:read']);
+        // A key bound to this business (docs/DECISIONS.md, D1), so the limit check is what answers.
+        $r->setAttribute('api_key',['id'=>'contract-key','tenant_id'=>TestFixtures::BUSINESS_TENANT_ID]);
         self::assertSame(422,(new ResourceController())->bookings($r)->getStatusCode());
     }
     public function testScheduleSchemaDoesNotPromiseComputedAvailabilityOrUtcDatetimes():void
