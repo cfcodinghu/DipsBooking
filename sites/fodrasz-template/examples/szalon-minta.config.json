@@ -1,0 +1,120 @@
+{
+  "lang": "hu",
+  "name": "Szalon Minta",
+  "slogan": "Hajvágás, festés és alkalmi frizura, nyugodt tempóban.",
+  "description": "Szalon Minta fodrászat Budapesten: női és férfi hajvágás, hajfestés, melír és alkalmi frizura. Foglaljon időpontot online, pár kattintással.",
+  "site_url": "",
+  "booking_url": "http://localhost:8080/book/szalon-minta",
+  "embed": false,
+  "currency": "HUF",
+  "colors": {
+    "brand": "#8E3B5B",
+    "brand_text": "#FFFFFF",
+    "accent": "#B08D57",
+    "background": "#FBF7F4",
+    "surface": "#FFFFFF",
+    "text": "#2A1F24",
+    "muted": "#5F4E55"
+  },
+  "hero": {
+    "title": "Olyan frizura, amilyet megérdemel.",
+    "text": "Megbeszéljük, mit szeretne, aztán kényelmesen, kapkodás nélkül dolgozunk. Időpontot pár kattintással foglalhat, a nap bármely szakában.",
+    "image": null,
+    "image_alt": "A Szalon Minta világos, növényekkel díszített vendégtere"
+  },
+  "services_intro": "A vágás és a festés ára tartalmazza a hajmosást és a szárítást. Hosszú vagy nagyon dús hajnál a festék mennyisége miatt az ár eltérhet; ezt kezdés előtt, a helyszínen egyeztetjük.",
+  "services": [
+    {
+      "name": "Női hajvágás",
+      "description": "Konzultáció, hajmosás, vágás és szárítás.",
+      "duration_minutes": 60,
+      "price": 9500
+    },
+    {
+      "name": "Férfi hajvágás",
+      "description": "Gépi vagy ollós vágás, hajmosással és formázással.",
+      "duration_minutes": 30,
+      "price": 5500
+    },
+    {
+      "name": "Hajfestés",
+      "description": "Egyszínű festés vagy tőfestés, szárítással.",
+      "duration_minutes": 120,
+      "price": 19900
+    },
+    {
+      "name": "Melír",
+      "description": "Fóliás melír vagy balayage, színezéssel és szárítással.",
+      "duration_minutes": 150,
+      "price": 24900
+    },
+    {
+      "name": "Alkalmi frizura",
+      "description": "Kontyok, fonások, hullámok esküvőre, bálra, fotózásra.",
+      "duration_minutes": 60,
+      "price": 12000
+    },
+    {
+      "name": "Hajmosás és szárítás",
+      "description": "Hajmosás, ápolás és beszárítás, akár munka előtt is.",
+      "duration_minutes": 30,
+      "price": 4500
+    }
+  ],
+  "team": [
+    {
+      "name": "Kovács Réka",
+      "title": "Fodrászmester, a szalon alapítója",
+      "bio": "Tizenöt éve fodrász. A vágásnál azt keresi, hogy a frizura reggel is egyszerűen rendbe tehető legyen.",
+      "photo": null
+    },
+    {
+      "name": "Szabó Dávid",
+      "title": "Férfi- és női fodrász",
+      "bio": "Rövid hajak, átmenetes vágások, klasszikus férfifrizurák. Délután és kora este is talál nála szabad időpontot.",
+      "photo": null
+    },
+    {
+      "name": "Németh Lili",
+      "title": "Színtechnikus",
+      "bio": "Festés, melír és alkalmi frizurák. Szívesen tanácsot ad, melyik szín illik az arcához és a bőrtónusához.",
+      "photo": null
+    }
+  ],
+  "about": {
+    "title": "Rólunk",
+    "paragraphs": [
+      "A Szalon Minta egy kis, háromszékes fodrászat. Nálunk nem fut párhuzamosan öt vendég: aki leül, arra figyelünk.",
+      "Minden munka beszélgetéssel kezdődik. Megnézzük a haját, megbeszéljük, mennyi ideje van reggelente a frizurájára, és csak ezután nyúlunk az ollóhoz vagy a festékhez.",
+      "Professzionális, ammóniamentes festékekkel dolgozunk, és a hajápoló termékeinket is kipróbáltuk, mielőtt ajánljuk."
+    ],
+    "highlights": [
+      "Online időpontfoglalás, a nap bármely szakában",
+      "Bankkártyás fizetés",
+      "Akadálymentes bejárat"
+    ],
+    "image": null,
+    "image_alt": "Réka hajat vág a szalonban"
+  },
+  "hours": [
+    { "day": "monday", "open": "09:00", "close": "19:00" },
+    { "day": "tuesday", "open": "09:00", "close": "19:00" },
+    { "day": "wednesday", "open": "09:00", "close": "19:00" },
+    { "day": "thursday", "open": "09:00", "close": "19:00" },
+    { "day": "friday", "open": "09:00", "close": "19:00" },
+    { "day": "saturday", "open": "08:00", "close": "14:00" }
+  ],
+  "hours_note": "Ünnepnapokon a nyitvatartás eltérhet; a foglalási oldalon mindig a valódi szabad időpontokat látja.",
+  "contact": {
+    "street": "Minta utca 12.",
+    "postal_code": "1111",
+    "city": "Budapest",
+    "country": "HU",
+    "phone": "+36 1 000 1234",
+    "email": "info@szalon-minta.test",
+    "maps_url": "",
+    "directions": "A villamosmegállótól három perc gyalog. Az utcában hétköznap fizetős parkolás van."
+  },
+  "social": [],
+  "footer_note": "Kitalált vállalkozás, a DipsBooking bemutatójához. Az adatok nem valósak."
+}

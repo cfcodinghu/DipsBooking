@@ -1,0 +1,71 @@
+{
+  "lang": "hu",
+  "name": "Fodrászat Neve",
+  "slogan": "Egy mondat arról, miben más ez a szalon.",
+  "description": "Fodrászat Neve, Város: női és férfi hajvágás, festés, alkalmi frizura. Foglaljon időpontot online. (Ez a keresőben és megosztáskor látszik, 150-160 karakter.)",
+  "page_title": "",
+  "site_url": "",
+  "booking_url": "http://localhost:8080/book/fodraszat-neve",
+  "embed": false,
+  "currency": "HUF",
+  "timezone": "Europe/Budapest",
+  "logo": null,
+  "og_image": null,
+  "og_image_alt": "",
+  "privacy_url": "",
+  "colors": {
+    "brand": "#8E3B5B",
+    "brand_text": "#FFFFFF",
+    "accent": "#B08D57",
+    "background": "#FBF7F4",
+    "surface": "#FFFFFF",
+    "text": "#2A1F24",
+    "muted": "#5F4E55"
+  },
+  "hero": {
+    "title": "A fő üzenet egy rövid mondatban.",
+    "text": "Két-három mondat arról, mire számíthat a vendég, és hogy online is foglalhat.",
+    "image": null,
+    "image_alt": "Mi látható a képen (pl. a szalon vendégtere)"
+  },
+  "services_intro": "Mit tartalmaznak az árak, és mikor térhet el az ár (pl. hosszú haj).",
+  "services": [
+    { "name": "Női hajvágás", "description": "Mit tartalmaz a szolgáltatás.", "duration_minutes": 60, "price": 9000 },
+    { "name": "Férfi hajvágás", "description": "Mit tartalmaz a szolgáltatás.", "duration_minutes": 30, "price": 5000 }
+  ],
+  "team_intro": "",
+  "team": [
+    { "name": "Munkatárs Neve", "title": "Fodrász", "bio": "Egy-két mondat a munkatársról.", "photo": null, "photo_alt": "" }
+  ],
+  "about": {
+    "title": "Rólunk",
+    "paragraphs": [
+      "Első bekezdés: kik vagyunk, mióta, hol.",
+      "Második bekezdés: hogyan dolgozunk."
+    ],
+    "highlights": ["Online időpontfoglalás", "Bankkártyás fizetés"],
+    "image": null,
+    "image_alt": ""
+  },
+  "hours": [
+    { "day": "monday", "open": "09:00", "close": "18:00" },
+    { "day": "tuesday", "open": "09:00", "close": "18:00" },
+    { "day": "wednesday", "open": "09:00", "close": "18:00" },
+    { "day": "thursday", "open": "09:00", "close": "18:00" },
+    { "day": "friday", "open": "09:00", "close": "18:00" },
+    { "day": "saturday", "open": "09:00", "close": "13:00" }
+  ],
+  "hours_note": "Ünnepnapokon a nyitvatartás eltérhet.",
+  "contact": {
+    "street": "Utca neve 1.",
+    "postal_code": "0000",
+    "city": "Város",
+    "country": "HU",
+    "phone": "+36 1 000 0000",
+    "email": "info@pelda.test",
+    "maps_url": "",
+    "directions": "Megközelítés, parkolás röviden."
+  },
+  "social": [],
+  "footer_note": ""
+}
