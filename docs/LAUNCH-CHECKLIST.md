@@ -45,7 +45,7 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | B9 | Titkok: DB-jelszó generálva; `agent-payload.key` létrejött; a cron token az Ütemező oldalon generálva | Üzemeltető | Mindhárom megvan; titok nem került ticketbe, naplóba, chatbe | Igen | RB 7 |
 | B10 | A seed és a demo soha nem fut: nincs `.demo`; `seed-dev.php`, `demo-seed*.php`, `test-isolated.php`, `make` nem fut a szerveren | Üzemeltető | `ls -a` nem mutat `.demo`-t; a telepítési jegyzőkönyvben nincs ilyen parancs | Igen | RB 4, 7 |
 | B11 | Cron 5 percenként (`/cron/run?token=…`), a crontab mások által nem olvasható | Üzemeltető | Az Ütemező oldalon a legutóbbi futás ideje frissül | Igen | RB 9 |
-| B12 | Folyamat arra, ha élesben a `main`-től eltérő kód (hotfix) fut: annak forrása is közzétéve | Fejlesztő + Üzemeltető | Leírt folyamat (címke/ág a forkban) | Nyitott | RB NyK 8 |
+| B12 | Folyamat arra, ha élesben a `main`-től eltérő kód (hotfix) fut: annak forrása is közzétéve | Fejlesztő + Üzemeltető | Leírt folyamat (címke/ág a forkban) | Nem — induláskor a `main` fut (B1), a forrását a B6 közzéteszi; a folyamat az első hotfix előtt kell | RB 7, NyK 8 |
 
 ## C) Adatbázis
 
@@ -82,10 +82,10 @@ A repóban ezekhez nincs dokumentum. A tételek csak jelzések; a tartalmukról 
 
 | # | Tétel | Végzi | Kész-feltétel | Blokkol | Forrás |
 |---|---|---|---|---|---|
-| F1 | Adatkezelési tájékoztató (az üzemeltetőé és a foglalási oldalt használó vállalkozásé) | Üzemeltető (jogi szakemberrel) | Elkészült, elérhető; a foglalási oldalon a helye eldöntve | Nyitott | — (NyK 4) |
-| F2 | Adatfeldolgozói szerződés minden ügyfél-vállalkozással | Üzemeltető (jogi szakemberrel) | Az első ügyféllel aláírva | Nyitott | — (NyK 4) |
-| F3 | ÁSZF a szolgáltatáshoz | Üzemeltető (jogi szakemberrel) | Elkészült, az első ügyfél elfogadta | Nyitott | — (NyK 4) |
-| F4 | Egészségügyi adat (pl. egészségügyi szolgáltató ügyfél) esetén a külön követelmények felmérése | Üzemeltető (jogi szakemberrel) | Írásos döntés: az első ügyfél kezel-e ilyen adatot, és ha igen, mi szükséges | Nyitott | — (NyK 5) |
+| F1 | Adatkezelési tájékoztató (az üzemeltetőé és a foglalási oldalt használó vállalkozásé) | Üzemeltető (jogi szakemberrel) | Elkészült, elérhető; a foglalási oldalon a helye eldöntve | Igen — adatfeldolgozóként személyes adatot kezelünk, adatkezelési tájékoztató kell; jogi átnézés szükséges (jogi tanácsot nem adunk) | — (NyK 4) |
+| F2 | Adatfeldolgozói szerződés minden ügyfél-vállalkozással | Üzemeltető (jogi szakemberrel) | Az első ügyféllel aláírva | Igen — adatfeldolgozóként személyes adatot kezelünk, adatfeldolgozói szerződés kell; jogi átnézés szükséges (jogi tanácsot nem adunk) | — (NyK 4) |
+| F3 | ÁSZF a szolgáltatáshoz | Üzemeltető (jogi szakemberrel) | Elkészült, az első ügyfél elfogadta | Igen — adatfeldolgozóként személyes adatot kezelünk; jogi átnézés szükséges (jogi tanácsot nem adunk) | — (NyK 4) |
+| F4 | Egészségügyi adat (pl. egészségügyi szolgáltató ügyfél) esetén a külön követelmények felmérése | Üzemeltető (jogi szakemberrel) | Írásos döntés: az első ügyfél kezel-e ilyen adatot, és ha igen, mi szükséges | Igen — egészségügyi adatnál külön követelmények vonatkoznak; jogi átnézés szükséges (jogi tanácsot nem adunk) | — (NyK 5) |
 | F5 | AGPL §13: a módosított forrás elérhető a hálózati felhasználóknak | Üzemeltető | B6 kész | Igen | CLAUDE.md 6. szabály, RB 7 |
 
 ## G) Próbák az éles szerveren
@@ -100,21 +100,21 @@ Minden tétel előfeltétele az A–E csoport „Igen” tételeinek teljesülé
 | G4 | Foglalás | Foglalás a publikus oldalon; a visszaigazoló e-mail legfeljebb ~5 percen belül megérkezik (cron); a foglalás az adminban látszik | Igen | RB 9 |
 | G5 | Felfüggesztés és aktiválás (próba-vállalkozáson) | Felfüggesztés után `/book/<slug>` → **404**, a tag session-je megszűnik; aktiválás után minden újra működik | Igen | RB „Vállalkozás felfüggesztése” |
 | G6 | Mentés-visszaállítás | Az éles szerveren futtatott `backup.sh` archívuma a külső tárolóra kerül, és egy tiszta szerveren (E4) visszaállítható. Az éles adatbázisra **nem** állítunk vissza próbaként | Igen | RB 11 |
-| G7 | Próbaadatok takarítása | A próba-vállalkozás(ok) archiválva vagy eltávolítva, mielőtt az első ügyfél adatai bekerülnek | Nyitott | NyK 6 |
+| G7 | Próbaadatok takarítása | A próba-vállalkozás(ok) archiválva vagy eltávolítva, mielőtt az első ügyfél adatai bekerülnek | Igen — visszaállítási próba nélkül nincs érvényes mentés (döntés, 2026-12-01) | NyK 6 |
 
 ---
 
 ## Nyitott kérdések
 
-A dokumentumokból nem eldönthető tételek. Lezárásuk után a fenti táblázat „Nyitott” értéke „Igen”-re vagy „Nem”-re változik.
+A dokumentumokból nem eldönthető tételek. Lezárásuk után a fenti táblázat „Nyitott” értéke „Igen”-re vagy „Nem”-re változik. **Dönt:** *fejlesztő* (Claude Code / a fejlesztő), *üzemeltető* vagy *jogász*.
 
-1. **RUNBOOK nyitott kérdései (RB NyK 1–8)** változatlanul nyitottak: VPS-szolgáltató és Ubuntu-verzió (22.04-en külső PHP-forrás kellene, nincs leírva), levelező szolgáltató és DKIM-szelektor, külső mentési tároló, MySQL/PHP-FPM hangolás, monitorozás, felfüggesztett vállalkozás sorban álló e-mailjei/webhookjai, hozzáférés-kezelés, hotfix-forrás közzététele. Melyik blokkolja az első ügyfelet (A12, A13, A14, B12)?
-2. **Felfüggesztés és sorban álló értesítések (RB NyK 6):** a felfüggesztés előtt sorba állított e-mailek és webhookok sorsa nem ellenőrzött. Kell-e vizsgálni az első ügyfél előtt, vagy elég, ha nem teszünk róla ígéretet?
-3. **Mobil nyitott tételek (MOBILE-AUDIT):** a heti/havi naptárnézet 375 px-en olvashatatlan, több gomb 44 px alatt van. Blokkolja-e az első ügyfelet, ha a személyzet telefonról használja az admint? (Végzi: Fejlesztő.)
-4. **Jogi dokumentumok (F1–F3):** a repóban nincs adatkezelési tájékoztató, adatfeldolgozói szerződés vagy ÁSZF, és az sem rögzített, hogy a foglalási oldalon hol jelenjenek meg. Ki készíti el őket, és az alkalmazásban kell-e hozzájuk link (az fejlesztői feladat lenne, új fordítási kulcsokkal)?
-5. **Egészségügyi adat (F4):** ismert-e már, hogy az első ügyfél milyen ágazatban működik, és a foglaláshoz kér-e be egészségügyi adatot?
-6. **Próbaadatok (G7):** a próbákhoz külön próba-vállalkozás készül-e, és a próbák után archiválni vagy törölni kell? (A felfüggesztés adatot nem töröl, RB.)
-7. **Bizonytalan magyar fordítások (I18N-NOTES):** az anyanyelvi átnézés (pl. „Az Ön asztalfoglalása” a capacity mintánál, „Ügyfél ekkortól”, a `validation.*` mondatok) és a márkanév („VoxelBooking” a belépő- és OAuth-oldalon) kérdése az első ügyfél előtt lezárandó-e? Ki nézi át?
-8. **Angol szövegek a felületen (I18N-NOTES 1, 3):** a foglalási oldal naptár-exportjának beégetett angol leírása és a 17 angol JSON-hibaüzenet. Blokkolja-e az indulást? (Végzi: Fejlesztő.)
-9. **KI-1 (flaky `RescheduleEndpointTest`):** a hipotézis szerint tesztadat-maradvány okozza, de ez nem bizonyított, így alkalmazáshiba sem zárható ki teljesen. Kell-e kivizsgálni az első ügyfél előtt?
-10. **Operátori fiókok és felhasználói hozzáférés:** ki lesz az első ügyfél tulajdonosi fiókjának meghívója, és SMTP hiányában a kezdő jelszó átadásának biztonságos csatornája (RB „Egyedüli tulajdonos” B) 2.)?
+1. **Blokkol-e az A12 (MySQL/PHP-FPM hangolás), az A13 (monitorozás) és az A14 (hozzáférések)?** A RUNBOOK a hangolást terheléses próbához köti; monitorozó eszköz és hozzáférési döntés nincs (RB NyK 4, 5, 7). A RUNBOOK többi nyitott kérdése (VPS és Ubuntu-verzió, levelező szolgáltató, külső tároló) az A1, D1 és E2 blokkoló tételek végrehajtásához kell. **Dönt:** üzemeltető.
+2. **Felfüggesztés és sorban álló értesítések (RB NyK 6):** a felfüggesztés előtt sorba állított e-mailek és webhookok sorsa nem ellenőrzött. Kell-e vizsgálni az első ügyfél előtt, vagy elég, ha nem teszünk róla ígéretet? **Dönt:** üzemeltető; a vizsgálatot a fejlesztő végzi.
+3. **Mobil nyitott tételek (MOBILE-AUDIT):** a heti/havi naptárnézet 375 px-en olvashatatlan, több gomb 44 px alatt van. Blokkolja-e az első ügyfelet, ha a személyzet telefonról használja az admint? **Dönt:** üzemeltető; a javítást a fejlesztő végzi.
+4. **Jogi dokumentumok (F1–F3):** a blokkolás eldöntve (Igen). Nyitott: ki készíti el őket, és az alkalmazásban kell-e hozzájuk link (az fejlesztői feladat lenne, új fordítási kulcsokkal). **Dönt:** jogász (tartalom), üzemeltető (link).
+5. **Egészségügyi adat (F4):** a blokkolás eldöntve (Igen). Nyitott: az első ügyfél ágazata, és hogy a foglaláshoz kér-e be egészségügyi adatot; ha igen, mik a külön követelmények. **Dönt:** üzemeltető (ágazat), jogász (követelmények).
+6. **Próbaadatok (G7):** a blokkolás eldöntve (Igen). Nyitott: külön próba-vállalkozás készül-e, és a próbák után archiválni vagy törölni kell (a felfüggesztés adatot nem töröl, RB). **Dönt:** üzemeltető.
+7. **Bizonytalan magyar fordítások (I18N-NOTES):** az anyanyelvi átnézés (pl. „Az Ön asztalfoglalása” a capacity mintánál, „Ügyfél ekkortól”, a `validation.*` mondatok) és a márkanév („VoxelBooking” a belépő- és OAuth-oldalon) kérdése az első ügyfél előtt lezárandó-e? Ki nézi át? **Dönt:** üzemeltető.
+8. **Angol szövegek a felületen (I18N-NOTES 1, 3):** a foglalási oldal naptár-exportjának beégetett angol leírása és a 17 angol JSON-hibaüzenet. Blokkolja-e az indulást? **Dönt:** üzemeltető; a javítást a fejlesztő végzi.
+9. **KI-1 (flaky `RescheduleEndpointTest`):** a hipotézis szerint tesztadat-maradvány okozza, de ez nem bizonyított, így alkalmazáshiba sem zárható ki teljesen. Kell-e kivizsgálni az első ügyfél előtt? **Dönt:** fejlesztő.
+10. **Operátori fiókok és felhasználói hozzáférés:** ki lesz az első ügyfél tulajdonosi fiókjának meghívója, és SMTP hiányában a kezdő jelszó átadásának biztonságos csatornája (RB „Egyedüli tulajdonos” B) 2.)? **Dönt:** üzemeltető.
