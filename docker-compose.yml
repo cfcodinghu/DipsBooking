@@ -48,17 +48,43 @@ services:
     ports:
       - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
-  # One-off tooling container for `make test`: scripts/test-isolated.php starts its own
-  # disposable MySQL container and requires it on 127.0.0.1, hence host networking
-  # and the Docker socket. Never touches the development database above.
+  # `make test`: scripts/test-isolated.php starts its own disposable MySQL container
+  # and requires it on 127.0.0.1. A private Docker daemon (dind) runs that container,
+  # and the tools container shares the daemon's network namespace, so the published
+  # port really is on loopback, on Linux, macOS and Windows alike. Never touches the
+  # development database above.
+  dind:
+    image: docker:27-dind
+    profiles: ["tools"]
+    privileged: true
+    # Unix socket only (shared with tools through a volume): no TCP listener.
+    command: ["dockerd", "--host=unix:///var/run/dind/docker.sock"]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - dind-data:/var/lib/docker
+      - dind-socket:/var/run/dind
+    healthcheck:
+      test: ["CMD", "docker", "-H", "unix:///var/run/dind/docker.sock", "info"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   tools:
     image: dipsbooking-php:8.3
     profiles: ["tools"]
-    network_mode: host
+    network_mode: "service:dind"
     working_dir: /var/www/html
+    environment:
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
     volumes:
       - .:/var/www/html
-      - /var/run/docker.sock:/var/run/docker.sock
+      - dind-socket:/var/run/dind
+    depends_on:
+      dind:
+        condition: service_healthy
 
 volumes:
   mysql-data:
+  dind-data:
+  dind-socket:

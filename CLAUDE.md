@@ -59,7 +59,7 @@ Web szerver (Herd/Valet, Apache vagy Nginx) document root-ja a `public/` legyen;
 make up        # .env létrehozása .env.example-ből, PHP 8.3-fpm + Nginx + MySQL 8 + Mailpit indítása
 make seed      # migrációk + "Teszt Vállalkozás A/B" (scripts/seed-dev.php, csak APP_ENV=local)
 make migrate   # függő migrációk futtatása (scripts/migrate.php)
-make test      # PHPUnit eldobható MySQL-en (tools konténer, host hálózat + Docker socket)
+make test      # PHPUnit eldobható MySQL-en (tools konténer saját Docker daemonnal, dind)
 make lint      # php -l minden PHP fájlra + PHPStan (level 5, phpstan-baseline.neon)
 make shell / make logs / make down
 ```

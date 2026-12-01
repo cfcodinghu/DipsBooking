@@ -20,8 +20,8 @@ help: ## List the available commands
 up: .env ## Build and start PHP-FPM, Nginx, MySQL and Mailpit (http://localhost:8080)
 	$(COMPOSE) up -d --build --wait
 
-down: ## Stop the containers (the database volume is kept)
-	$(COMPOSE) down
+down: ## Stop the containers, including the test daemon (database volumes are kept)
+	$(COMPOSE) --profile tools down
 
 build: ## Rebuild the PHP image
 	$(COMPOSE) build app
