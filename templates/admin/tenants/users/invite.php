@@ -48,7 +48,13 @@ include __DIR__ . '/../../partials/page-header.php';
             <?php endif; ?>
         </div>
 
-        <!-- Role -->
+        <!-- Role: only an operator chooses it; a business owner invites managers (the server enforces this) -->
+        <?php if (($user['type'] ?? '') !== 'operator'): ?>
+        <div class="vb-form-group">
+            <span class="vb-label"><?= __('admin.users.invite_role') ?></span>
+            <p class="vb-hint"><?= __('admin.users.invite_role_manager_title') ?> — <?= __('admin.users.invite_role_manager_only') ?></p>
+        </div>
+        <?php else: ?>
         <div class="vb-form-group">
             <label class="vb-label"><?= __('admin.users.invite_role') ?> <span class="vb-required">*</span></label>
             <div class="vb-role-cards">
@@ -69,6 +75,7 @@ include __DIR__ . '/../../partials/page-header.php';
                 <div class="vb-form-error" role="alert"><?= field_error('role') ?></div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
         <!-- Password -->
         <div class="vb-form-group">

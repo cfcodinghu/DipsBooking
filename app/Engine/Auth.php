@@ -172,10 +172,12 @@ final class Auth
         // Check 2: business_users table (PRD §XV: with is_active = 1)
         try {
             $businessUser = Database::query(
-                'SELECT `id`, `name`, `email`, `password_hash`, `tenant_id`, `role`, `force_password_change`
-                 FROM `business_users`
-                 WHERE `email` = ? AND `is_active` = 1
-                 LIMIT 1',
+                // A suspended (archived) business admits none of its members (D2).
+                "SELECT u.`id`, u.`name`, u.`email`, u.`password_hash`, u.`tenant_id`, u.`role`, u.`force_password_change`
+                 FROM `business_users` u
+                 JOIN `tenants` t ON t.`id` = u.`tenant_id` AND t.`status` != 'archived'
+                 WHERE u.`email` = ? AND u.`is_active` = 1
+                 LIMIT 1",
                 [$email]
             );
 
@@ -256,8 +258,10 @@ final class Auth
 
         // business_user
         $bu = Database::query(
-            "SELECT `id`, `name`, `email`, `tenant_id`, `role`, `force_password_change`
-             FROM `business_users` WHERE `id` = ? AND `is_active` = 1 LIMIT 1",
+            "SELECT u.`id`, u.`name`, u.`email`, u.`tenant_id`, u.`role`, u.`force_password_change`
+             FROM `business_users` u
+             JOIN `tenants` t ON t.`id` = u.`tenant_id` AND t.`status` != 'archived'
+             WHERE u.`id` = ? AND u.`is_active` = 1 LIMIT 1",
             [$userId]
         );
         if (empty($bu)) {

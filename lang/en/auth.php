@@ -47,6 +47,12 @@ return [
     'send_failed'         => 'Could not send login email. Please try again or use a password.',
     'passwordless_unavailable' => 'Passwordless login is not available. Email delivery is not configured.',
 
+    // Team invitation
+    'invitation_heading'  => 'Accept invitation',
+    'invitation_sub'      => 'You have been invited to :business. We will send a sign-in code to :email',
+    'invitation_button'   => 'Send me a sign-in code',
+    'invitation_invalid'  => 'This invitation is invalid, has expired or has already been used. Ask the person who invited you for a new one.',
+
     // OTP email
     'otp_email_subject'   => 'Your login code -- :app_name',
     'otp_email_body'      => 'Your login code is:',

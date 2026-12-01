@@ -326,6 +326,26 @@
         "tests/Integration/OAuthHttpTest.php"
       ]
     },
+    "GET /admin/invitation": {
+      "handler": "App\\Controllers\\Auth\\InvitationController::show",
+      "source_hash": "5ccca6a3dfc2abed98a3ddd335f319facac039038ecb2dd43ab65f38a7cbf1b0",
+      "disposition": "trusted_browser",
+      "operations": [],
+      "rationale": "Accepting an invitation proves control of the invited mailbox and starts a browser sign-in; it stays in the trusted human flow like the other sign-in steps.",
+      "tests": [
+        "tests/Integration/OnboardingIsolationTest.php"
+      ]
+    },
+    "POST /admin/invitation": {
+      "handler": "App\\Controllers\\Auth\\InvitationController::accept",
+      "source_hash": "ee08fe740f2145c33ddf491480e37f7849c732e9f9b6141975f75d8345433bbb",
+      "disposition": "trusted_browser",
+      "operations": [],
+      "rationale": "Accepting an invitation proves control of the invited mailbox and starts a browser sign-in; it stays in the trusted human flow like the other sign-in steps.",
+      "tests": [
+        "tests/Integration/OnboardingIsolationTest.php"
+      ]
+    },
     "GET /admin/forgot-password": {
       "handler": "App\\Controllers\\Auth\\AuthController::showForgotPassword",
       "source_hash": "b7c0a1d537da41ada4c68b4f69e9b1d87fbf7163fe488e0a363e38f7f9b56f35",
