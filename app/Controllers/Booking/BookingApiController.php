@@ -285,26 +285,27 @@ final class BookingApiController
             return Response::json(['error' => 'csrf_mismatch', 'message' => __('booking.api.csrf_mismatch')], 403);
         }
 
-        try {
-            $principalId = Ulid::generate();
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                // Reuse one anonymous principal for the whole browser session.
-                if (
-                    !is_string($_SESSION['public_actor_id'] ?? null)
-                    || !preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $_SESSION['public_actor_id'])
-                ) {
-                    $_SESSION['public_actor_id'] = $principalId;
-                }
-                $principalId = $_SESSION['public_actor_id'];
+        // The actor exists before the try: the OperationException handler below uses it.
+        $principalId = Ulid::generate();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            // Reuse one anonymous principal for the whole browser session.
+            if (
+                !is_string($_SESSION['public_actor_id'] ?? null)
+                || !preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $_SESSION['public_actor_id'])
+            ) {
+                $_SESSION['public_actor_id'] = $principalId;
             }
-            $actor = new ActorContext(
-                'anonymous',
-                $principalId,
-                'prospective_customer',
-                [$tenant['id']],
-                ['public:read', 'public:book'],
-                authMode: 'public',
-            );
+            $principalId = $_SESSION['public_actor_id'];
+        }
+        $actor = new ActorContext(
+            'anonymous',
+            $principalId,
+            'prospective_customer',
+            [$tenant['id']],
+            ['public:read', 'public:book'],
+            authMode: 'public',
+        );
+        try {
             $booking = BookingCommands::create($actor, array_replace($input, ['business_id' => $tenant['id']]));
             $booking = array_replace($booking, BookingNotifications::deliverQueued());
 

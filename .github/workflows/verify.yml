@@ -38,6 +38,28 @@ jobs:
       - run: npm run build
       - name: Require committed production assets
         run: git diff --exit-code -- public/assets
+  # Separate job so branch protection can list it as a required check
+  # (docs/DECISIONS.md, D1–D2). Skipped or missing tests fail the job.
+  tenant-isolation:
+    name: Tenant isolation (required)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, gd, mbstring, openssl, pcntl, pdo_mysql, pdo_sqlite, posix, sodium, zip
+          coverage: none
+          ini-values: opcache.jit=tracing
+      - run: composer install --no-interaction --prefer-dist
+      - name: Cross-tenant admin routes, revoked member sessions and Agent API v1 binding
+        run: php scripts/test-isolated.php --mysql-image=mysql:8.0 --group tenant-isolation --fail-on-skipped --fail-on-incomplete --log-junit "$RUNNER_TEMP/isolation.xml"
+      - name: Require the whole isolation group to have run
+        run: |
+          php -r '$suite = simplexml_load_file(getenv("RUNNER_TEMP") . "/isolation.xml")->testsuite;
+            $tests = (int) $suite["tests"]; $skipped = (int) $suite["skipped"];
+            echo "tenant-isolation: {$tests} tests, {$skipped} skipped\n";
+            exit($tests >= 20 && $skipped === 0 ? 0 : 1);'
   disposable-database:
     runs-on: ubuntu-24.04
     strategy:

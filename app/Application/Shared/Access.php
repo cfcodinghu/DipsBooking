@@ -7,6 +7,7 @@ namespace App\Application\Shared;
 use App\Agent\ActorContext;
 use App\Agent\ConnectionAuthenticator;
 use App\Agent\OperationException;
+use App\Agent\PrincipalResolver;
 use App\Engine\Database;
 
 final class Access
@@ -42,6 +43,29 @@ final class Access
         }
 
         return $tenant;
+    }
+
+    /**
+     * Re-read a signed-in business member from the database (docs/DECISIONS.md, D2).
+     *
+     * The member must still be active and belong to the session's business, and
+     * that business must not be archived. Returns the member's current role
+     * ('owner' or 'manager'), or null when the session no longer grants access.
+     */
+    public static function sessionMember(string $userId, string $tenantId): ?string
+    {
+        try {
+            $actor = (new PrincipalResolver())->resolve('business_user', $userId, [$tenantId], [], authMode: 'session');
+            $actor->business($tenantId);
+        } catch (OperationException) {
+            return null;
+        }
+
+        return match ($actor->role) {
+            'business_owner' => 'owner',
+            'business_manager' => 'manager',
+            default => null,
+        };
     }
 
     public static function transaction(callable $callback): mixed

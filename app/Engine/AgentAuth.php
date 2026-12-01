@@ -60,6 +60,15 @@ final class AgentAuth
     ];
 
     /**
+     * Whether the legacy v1 API is switched on (docs/DECISIONS.md, D1).
+     * Off unless AGENT_API_V1_ENABLED is exactly "true".
+     */
+    public static function v1Enabled(): bool
+    {
+        return env('AGENT_API_V1_ENABLED', 'false') === 'true';
+    }
+
+    /**
      * Validate a bearer token and return the API key record.
      *
      * @param string $bearerToken Raw bearer token from Authorization header
@@ -133,7 +142,7 @@ final class AgentAuth
      *
      * @return array{raw_key: string, id: string, key_hash: string, key_prefix: string, scopes: string[]}
      */
-    public static function generateKey(string $name, string $role = 'viewer', ?string $createdBy = null): array
+    public static function generateKey(string $name, string $role = 'viewer', ?string $createdBy = null, ?string $tenantId = null): array
     {
         $rawKey = 'vb_' . bin2hex(random_bytes(32)); // 67 chars: vb_ + 64 hex
         $hash = hash('sha256', $rawKey);
@@ -143,9 +152,9 @@ final class AgentAuth
 
         Database::execute(
             'INSERT INTO `api_keys`
-                (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `is_active`, `created_by`)
-             VALUES (?, ?, ?, ?, ?, ?, 1, ?)',
-            [$id, $name, $hash, $prefix, json_encode($scopes), $role, $createdBy]
+                (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `tenant_id`, `is_active`, `created_by`)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)',
+            [$id, $name, $hash, $prefix, json_encode($scopes), $role, $tenantId, $createdBy]
         );
 
         AuditLog::log('api_key.created', 'api_key', $id, [
@@ -188,7 +197,7 @@ final class AgentAuth
     public static function listKeys(): array
     {
         return Database::query(
-            'SELECT `id`, `name`, `key_prefix`, `scopes`, `role`, `is_active`, `last_used_at`, `expires_at`, `created_at`
+            'SELECT `id`, `name`, `key_prefix`, `scopes`, `role`, `tenant_id`, `is_active`, `last_used_at`, `expires_at`, `created_at`
              FROM `api_keys`
              ORDER BY `created_at` DESC'
         );
