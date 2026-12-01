@@ -26,9 +26,9 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | A9 | Feltöltés-védelem (`location ^~ /uploads/`) | Üzemeltető | `https://<domain>/uploads/teszt.php` → **403**, a tesztfájl törölve | Igen | DEPLOY-NOTES, RB 5 |
 | A10 | DNS A/AAAA rekord, Let's Encrypt tanúsítvány, HTTP→HTTPS átirányítás | Üzemeltető | `dig +short <domain>` a VPS IP-je; `certbot renew --dry-run` sikeres | Igen | RB 6.1–6.2 |
 | A11 | Fájljogok: `storage`, `public/uploads` → `www-data`; `storage/keys` 700; telepítés után a projektkönyvtár írásjoga visszavéve; `.env` 640 | Üzemeltető | A RB 4. pont szerinti tulajdonos és jogok | Igen | RB 4, 6.4 |
-| A12 | MySQL/PHP-FPM hangolás 4 GB RAM-hoz | Üzemeltető | `innodb_buffer_pool_size`, `pm.max_children` terheléses próba után beállítva | Nyitott | RB NyK 4 |
-| A13 | Monitorozás és riasztás (uptime, cron, mentés, lemezhely) | Üzemeltető | Kiválasztott eszköz, próbariasztás megérkezett | Nyitott | RB NyK 5 |
-| A14 | Hozzáférések: ki kap SSH- és operátori hozzáférést | Üzemeltető | Írásban rögzített névsor | Nyitott | RB NyK 7 |
+| A12 | MySQL/PHP-FPM hangolás 4 GB RAM-hoz | Üzemeltető | Az éles MySQL `innodb_buffer_pool_size` értéke a 4 GB-os szerverhez igazítva (kb. 1 GB). A terheléses próba (és utána a `pm.max_children`) a második vagy harmadik ügyfél előtt | Nem (döntés, 2026-12-01) | RB NyK 4 |
+| A13 | Monitorozás és riasztás (uptime, cron, mentés, lemezhely) | Üzemeltető | Indulásig két feltétel: (1) az üzemeltető naponta ellenőrzi az Ütemező oldalt (a cron legutóbbi futása) és a mentési naplót (`storage/logs/backup.log`); (2) egy külső uptime-figyelő figyeli a főoldalt. A teljes riasztás később. **Figyelem:** ha a cron leáll, a foglalások létrejönnek, de az e-mail értesítések és az emlékeztetők **némán elmaradnak** (RB 9), ezért a napi ellenőrzés nem hagyható ki | Nem, a két feltétellel (döntés, 2026-12-01) | RB NyK 5 |
+| A14 | Hozzáférések: ki kap SSH- és operátori hozzáférést | Üzemeltető | A `docs/ACCESS-REGISTER.md` kitöltve: minden hozzáférés (SSH, operátori fiók, adatbázis, tárhely, DNS, e-mail szolgáltató) személlyel, kezdő dátummal, móddal és ellenőrzővel | Igen (döntés, 2026-12-01) | RB NyK 7 |
 
 ## B) Alkalmazás-konfiguráció
 
@@ -108,10 +108,7 @@ Minden tétel előfeltétele az A–E csoport „Igen” tételeinek teljesülé
 
 A dokumentumokból nem eldönthető tételek. Lezárásuk után a fenti táblázat „Nyitott” értéke „Igen”-re vagy „Nem”-re változik. **Dönt:** *fejlesztő* (Claude Code / a fejlesztő), *üzemeltető* vagy *jogász*.
 
-1. **A szerver nyitott tételei.** A RUNBOOK többi nyitott kérdése (VPS és Ubuntu-verzió, levelező szolgáltató, külső tároló) az A1, D1 és E2 blokkoló tételek végrehajtásához kell; az alábbi hármat viszont külön el kell dönteni.
-   1. **A12 — MySQL és PHP-FPM hangolása a 4 GB RAM-os szerverhez.** Tétel: az `innodb_buffer_pool_size` és a PHP-FPM `pm.max_children` értékét terheléses próba után kell beállítani (RB NyK 4); addig az alapértékek futnak. Kérdés: elindulhat-e az első ügyfél az alapértékekkel, és a terheléses próba csak utána készül el? **Dönt:** üzemeltető.
-   2. **A13 — Monitorozás és riasztás.** Tétel: uptime-figyelés, valamint riasztás, ha a cron (értesítések) vagy a napi mentés nem fut le, vagy fogy a lemezhely; eszköz még nincs kiválasztva (RB NyK 5). Kérdés: elindulhat-e az első ügyfél riasztás nélkül, ha addig az üzemeltető naponta kézzel ellenőrzi az Ütemező oldalt és a mentési naplót? **Dönt:** üzemeltető.
-   3. **A14 — Hozzáférés-kezelés.** Tétel: írásban rögzíteni, kinek van SSH- és operátori hozzáférése, és hol van a titok-mentés és a cron token (RB NyK 7). Kérdés: kell-e ez a névsor az első ügyfél előtt (pl. mert az adatfeldolgozói szerződés megköveteli), vagy pótolható utána? **Dönt:** üzemeltető; az adatfeldolgozói szerződés kapcsolatáról a jogász.
+1. **A14 — Hozzáférés-nyilvántartás és az adatfeldolgozói szerződés.** A blokkolás eldöntve (Igen), a sablon: `docs/ACCESS-REGISTER.md`. Nyitott: megfelel-e a nyilvántartás tartalma és ellenőrzési rendje annak, amit az adatfeldolgozói szerződés (F2) és az adatvédelmi kötelezettségek megkövetelnek? **Dönt:** jogász.
 2. **Felfüggesztés és sorban álló értesítések (RB NyK 6):** a felfüggesztés előtt sorba állított e-mailek és webhookok sorsa nem ellenőrzött. Kell-e vizsgálni az első ügyfél előtt, vagy elég, ha nem teszünk róla ígéretet? **Dönt:** üzemeltető; a vizsgálatot a fejlesztő végzi.
 3. **Mobil nyitott tételek (MOBILE-AUDIT):** a heti/havi naptárnézet 375 px-en olvashatatlan, több gomb 44 px alatt van. Blokkolja-e az első ügyfelet, ha a személyzet telefonról használja az admint? **Dönt:** üzemeltető; a javítást a fejlesztő végzi.
 4. **Jogi dokumentumok (F1–F3):** a blokkolás eldöntve (Igen). Nyitott: ki készíti el őket, és az alkalmazásban kell-e hozzájuk link (az fejlesztői feladat lenne, új fordítási kulcsokkal). **Dönt:** jogász (tartalom), üzemeltető (link).
