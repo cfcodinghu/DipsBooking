@@ -99,14 +99,10 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                 $sidebarTenant = null;
                 if ($inTenantContext) {
                     $sidebarTenant = ($tenant['id'] ?? null) === $sidebarTenantId ? $tenant : [];
-                    // Pages may load only a tenant's identity; navigation and the branded header need these fields.
-                    if (
-                        !isset($sidebarTenant['name'], $sidebarTenant['slug'], $sidebarTenant['booking_pattern'])
-                        || !array_key_exists('brand_color', $sidebarTenant)
-                        || !array_key_exists('logo_path', $sidebarTenant)
-                    ) {
+                    // Pages may load only a tenant's identity; navigation needs all three fields.
+                    if (!isset($sidebarTenant['name'], $sidebarTenant['slug'], $sidebarTenant['booking_pattern'])) {
                         $sidebarTenant = \App\Engine\Database::query(
-                            'SELECT `name`, `slug`, `booking_pattern`, `brand_color`, `logo_path` FROM `tenants` WHERE `id` = ? LIMIT 1',
+                            'SELECT `name`, `slug`, `booking_pattern` FROM `tenants` WHERE `id` = ? LIMIT 1',
                             [$sidebarTenantId]
                         )[0] ?? [];
                     }
@@ -114,9 +110,10 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                 $tenantPattern = $sidebarTenant['booking_pattern'] ?? null;
                 $isTimeslot = $tenantPattern === 'timeslot';
 
-                // Business branding in the admin header. The schema default colour
-                // (#2563EB) means "not customised" and keeps the stock look.
-                $sidebarBrandColor = $sidebarTenant['brand_color'] ?? null;
+                // Business branding in the admin header, only from the tenant data the
+                // controller already passed in; never a query of its own. Missing or
+                // partial data, and the schema default colour (#2563EB), keep the stock look.
+                $sidebarBrandColor = is_array($sidebarTenant) ? ($sidebarTenant['brand_color'] ?? null) : null;
                 if (
                     !is_string($sidebarBrandColor)
                     || !preg_match('/\A#[0-9A-Fa-f]{6}\z/D', $sidebarBrandColor)
@@ -125,7 +122,7 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                     $sidebarBrandColor = null;
                 }
                 // Only a stored, re-encoded raster logo path is rendered.
-                $sidebarLogo = $sidebarTenant['logo_path'] ?? null;
+                $sidebarLogo = is_array($sidebarTenant) ? ($sidebarTenant['logo_path'] ?? null) : null;
                 if (
                     !is_string($sidebarLogo)
                     || !preg_match('#\Auploads/[a-z0-9-]+/logo/[A-Za-z0-9]+\.(?:png|jpe?g|webp|gif)\z#D', $sidebarLogo)
