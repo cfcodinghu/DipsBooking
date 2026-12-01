@@ -268,12 +268,36 @@ Napi cron a `<deploy>` felhasználónál (a `storage/backups` legyen írható sz
 
 ## 11. Visszaállítás és visszaállítási próba
 
-**`scripts/restore.sh` biztonsági korlátai:**
+**`scripts/restore.sh` kapcsolói:**
 
-- csak **üres** adatbázisba és üres `public/uploads`-ba állít vissza; ha bármelyik nem üres, megáll. A `--wipe` kapcsoló az adatbázis összes tábláját eldobja, a meglévő feltöltéseket pedig a `storage/restore-trash/<idő>/` alá mozgatja;
-- a futás előtt be kell gépelni az adatbázis nevét (`--yes` csak nem éles környezetben hagyja ki);
-- `APP_ENV=production` mellett a `--allow-production` kapcsoló nélkül el sem indul, és élesben a `--yes` nem érvényes: a megerősítést mindig kézzel kell beírni;
-- visszaállítás előtt ellenőrzi az archívum ellenőrzőösszegeit.
+```text
+scripts/restore.sh BACKUP.tar.gz [--wipe] [--yes] [--allow-production] [--no-safety-backup] [--env-file FILE]
+```
+
+| Kapcsoló | Hatás |
+|---|---|
+| `--wipe` | Nem üres célt is elfogad: a `DB_DATABASE` **összes táblája és nézete** eldobódik (csak ezé, teljesen minősített névvel), a meglévő feltöltések a `storage/restore-trash/<idő>-uploads/` alá kerülnek. A megerősítést **nem** váltja ki. |
+| `--yes` | Gépelés nélküli megerősítés. Nem interaktív futásnál (nincs terminál) kötelező, enélkül a szkript megáll. Éles környezetben figyelmen kívül marad. |
+| `--allow-production` | Kötelező, ha az `APP_ENV` éles. **Élesnek számít minden érték, ami nem** `local`, `development`, `dev`, `testing`, `test` vagy `staging`, az üres/hiányzó `APP_ENV` is (a telepítő varázsló nem ír `APP_ENV`-et). Élesben az adatbázis nevét mindig be kell gépelni, felügyelet nélküli éles visszaállítás nincs. |
+| `--no-safety-backup` | Kikapcsolja a biztonsági mentést. Alapból nem üres cél esetén a törlés előtt a `scripts/backup.sh` elmenti a jelenlegi állapotot a `storage/backups/pre-restore/` alá; ha ez nem sikerül, semmi nem törlődik. |
+| `--env-file FILE` | Ebből a `.env`-ből olvassa a `DB_*` és `APP_ENV` értékeket (alapból a projekt `.env`-je). |
+
+**Biztonsági szabályok (a futás sorrendjében):** minden ellenőrzés az első destruktív lépés (DROP, a feltöltések áthelyezése, visszatöltés) előtt fut le, és bármelyik bukása esetén semmi nem változik:
+
+1. kapcsolók; a mentés létezik és olvasható, a `.env` olvasható, a szükséges eszközök megvannak;
+2. környezet: éles `APP_ENV` (az üres is) `--allow-production` nélkül → megtagadás;
+3. adatbázis-beállítás: a `DB_DATABASE` csak `A–Z a–z 0–9 _` lehet; `mysql`, `information_schema`, `performance_schema`, `sys` tiltott; a host, a port és a felhasználónév formátuma is ellenőrzött;
+4. a `public/uploads` és a `storage/` nem lehet szimbolikus link;
+5. archívum: ép gzip; a tagok szigorú listája (egy `dipsbooking-<idő>/` könyvtár, benne pontosan `MANIFEST`, `database.sql`, `uploads.tar.gz`), csak sima fájl és könyvtár; a SHA-256 ellenőrzőösszegek egyeznek;
+6. dump: nem üres, nem csonka (`-- Dump completed` záró sor), és nincs benne más adatbázist, felhasználót vagy fájlrendszert érintő utasítás (`USE`, `CREATE/DROP DATABASE`, `GRANT`, `LOAD DATA`, `INTO OUTFILE` …), sem mysql-kliensparancs (`\!`, `source`, `tee` …);
+7. feltöltés-archívum: csak `./` alatti relatív utak, egyik útelem sem lehet `..` vagy ponttal kezdődő (így `.htaccess` sem), nincs abszolút út, szimbolikus vagy kemény link; a kicsomagolás egy ideiglenes könyvtárba megy, a jogosultságok egységesek lesznek (könyvtár 755, fájl 644);
+8. cél: a kapcsolat tényleg a `DB_DATABASE`-re mutat; nem üres cél `--wipe` nélkül → megtagadás;
+9. kiírja a célt (host, port, adatbázis, felhasználó, uploads-könyvtár), a tervet, és megerősítést kér;
+10. ezután: biztonsági mentés → DROP → a régi feltöltések áthelyezése → visszatöltés (`--one-database`, és ahol a kliens tudja, `--sandbox` / `--system-command=OFF`) → a feltöltések áthelyezése a `public/uploads` alá.
+
+A jelszó egy 0600-s ideiglenes opciófájlban megy a kliensnek, sem a parancssorban (`ps`), sem a kimenetben nem jelenik meg; a `.env` tartalmát a szkript nem írja ki.
+
+**Ha a visszatöltés közben hiba történik**, a szkript nem nulla kóddal megáll, és kiírja, milyen állapotban maradt a cél (pl. „PARTIALLY RESTORED and must not be used”), a biztonsági mentés és a régi feltöltések helyét, valamint a visszaállítás parancsát (`scripts/restore.sh <biztonsági mentés> --wipe`). Részlegesen visszaállított adatbázissal az alkalmazást nem szabad elindítani.
 
 **Visszaállítás élesen (katasztrófa után):**
 
@@ -291,7 +315,9 @@ Napi cron a `<deploy>` felhasználónál (a `storage/backups` legyen írható sz
 4. Szúrópróba: a foglalások és ügyfelek száma, egy logó megjelenik, egy webhook titka olvasható (a payload-kulcs a mentéshez tartozik).
 5. Az eredmény és az időtartam rögzítése (mennyi adat veszhet el = a mentési gyakoriság; mennyi idő a helyreállítás).
 
-A fejlesztői stacken lefuttatott próba (2026-12-01): mentés → ideiglenes `settings` rekord + a logófájl törlése → `restore.sh --wipe --yes` → a rekord eltűnt, a logó (azonos SHA-256) visszakerült és a webszerver kiszolgálja; a nem üres célra `--wipe` nélkül, illetve `APP_ENV=production` mellett `--allow-production` nélkül a szkript megállt.
+A fejlesztői stacken lefuttatott próba (2026-12-01): mentés → ideiglenes `settings` rekord + a logófájl törlése → `restore.sh --wipe --yes` → a rekord eltűnt, a logó (azonos SHA-256) visszakerült és a webszerver kiszolgálja (HTTP 200). Negatív próbák, mindegyik a törlés előtt állt meg, az adatbázis és a feltöltések változatlanok maradtak: `APP_ENV=production`, hiányzó `APP_ENV`, éles + `--yes` terminál nélkül, nem üres cél `--wipe` nélkül, `--wipe` megerősítés nélkül, csonka gzip, csonka dump (újraszámolt ellenőrzőösszeggel), hiányzó `uploads.tar.gz`, hibás ellenőrzőösszeg, `../` és abszolút út a külső és a belső archívumban, szimbolikus link, `.htaccess` a feltöltésekben, `DROP DATABASE mysql` és `\!` kliensparancs a dumpban. Egy, a szűrőn átjutó, de hibás SQL-sort tartalmazó dump a visszatöltés közben hangosan megállt („PARTIALLY RESTORED”, kilépési kód 1), és a kiírt biztonsági mentésből a cél teljesen helyreállt.
+
+**Ismert korlátok:** a mentés nincs aláírva, a `MANIFEST` csak a sérülést szűri, a szándékos módosítást nem. Csak saját, megbízható helyről származó mentést állítsunk vissza. A dump-szűrő mintaalapú, ezért a valódi védelmet az adja, hogy az alkalmazás adatbázis-felhasználója csak a saját adatbázisán kap jogot (3. pont). Méretkorlát (pl. tömörítési bomba ellen) nincs.
 
 ## 12. Frissítési folyamat
 
