@@ -409,7 +409,7 @@ final class WizardController
             $defaults = self::regionalDefaults();
             $_SESSION['install']['timezone']      = $request->string('timezone', $defaults['timezone']);
             $_SESSION['install']['locale']        = $request->string('locale', $defaults['locale']);
-            $_SESSION['install']['default_currency'] = $request->string('default_currency', 'EUR');
+            $_SESSION['install']['default_currency'] = $request->string('default_currency', $defaults['currency']);
             $_SESSION['install']['date_format']   = $request->string('date_format', $defaults['date_format']);
             $_SESSION['install']['number_format'] = $request->string('number_format', $defaults['number_format']);
             $_SESSION['install']['time_format']   = $request->string('time_format', '24h');
@@ -465,9 +465,9 @@ final class WizardController
         if (!in_array($weekStart, ['0', '1', '6'], true)) {
             $weekStart = '1';
         }
-        $defaultCurrency = strtoupper(trim($request->string('default_currency', 'EUR'))) ?: 'EUR';
+        $defaultCurrency = strtoupper(trim($request->string('default_currency', $defaults['currency']))) ?: $defaults['currency'];
         if (!array_key_exists($defaultCurrency, get_supported_currencies())) {
-            $defaultCurrency = 'EUR';
+            $defaultCurrency = $defaults['currency'];
         }
 
         $this->setSetting('operator_email', $request->string('email'));
@@ -502,10 +502,10 @@ final class WizardController
 
     /**
      * Regional defaults the installer pre-selects: the base locale (hu) with
-     * its date and number conventions, and the Europe/Budapest timezone for
-     * the first business.
+     * its date and number conventions, the Europe/Budapest timezone and the
+     * HUF currency for new businesses.
      *
-     * @return array{timezone: string, locale: string, date_format: string, number_format: string}
+     * @return array{timezone: string, currency: string, locale: string, date_format: string, number_format: string}
      */
     public static function regionalDefaults(): array
     {
@@ -513,6 +513,7 @@ final class WizardController
 
         return [
             'timezone'      => \App\Application\Business\BusinessService::DEFAULT_TIMEZONE,
+            'currency'      => \App\Application\Business\BusinessService::DEFAULT_CURRENCY,
             'locale'        => Locale::baseLocale(),
             'date_format'   => $hungarian ? 'Y. m. d.' : 'Y-m-d',
             'number_format' => $hungarian ? 'space' : 'period',
@@ -565,7 +566,7 @@ final class WizardController
                 $brandColor,
                 $this->contrastColor($brandColor),
                 $_SESSION['install']['timezone'] ?? self::regionalDefaults()['timezone'],
-                $_SESSION['install']['default_currency'] ?? 'EUR',
+                $_SESSION['install']['default_currency'] ?? self::regionalDefaults()['currency'],
                 $_SESSION['install']['default_locale'] ?? self::regionalDefaults()['locale'],
                 $_SESSION['install']['date_format'] ?? self::regionalDefaults()['date_format'],
                 $_SESSION['install']['number_format'] ?? self::regionalDefaults()['number_format'],

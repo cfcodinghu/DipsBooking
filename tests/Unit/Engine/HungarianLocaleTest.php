@@ -162,6 +162,17 @@ final class HungarianLocaleTest extends TestCase
         $this->assertSame(0, Locale::getFormattingConfig('HUF')['currency_decimals']);
     }
 
+    public function testNewBusinessesDefaultToForintAndBudapest(): void
+    {
+        $defaults = \App\Controllers\Install\WizardController::regionalDefaults();
+
+        $this->assertSame('HUF', \App\Application\Business\BusinessService::DEFAULT_CURRENCY);
+        $this->assertSame('Europe/Budapest', \App\Application\Business\BusinessService::DEFAULT_TIMEZONE);
+        $this->assertSame('HUF', $defaults['currency']);
+        $this->assertSame('Europe/Budapest', $defaults['timezone']);
+        $this->assertArrayHasKey('HUF', require $this->basePath . '/config/currencies.php');
+    }
+
     public function testHungarianStringsResolve(): void
     {
         Locale::setLocale('hu');

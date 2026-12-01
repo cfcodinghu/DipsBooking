@@ -380,7 +380,7 @@ final class TenantOwnerCreationTest extends TestCase
             $operatorDefaults[$row['key']] = $row['value'];
         }
         $expectedLocale = $operatorDefaults['default_locale'] ?? \App\Engine\Locale::baseLocale();
-        $expectedCurrency = $operatorDefaults['default_currency'] ?? 'EUR';
+        $expectedCurrency = $operatorDefaults['default_currency'] ?? \App\Application\Business\BusinessService::DEFAULT_CURRENCY;
 
         $slug = 'test-inherit-' . substr(bin2hex(random_bytes(4)), 0, 8);
         $res = $this->postForm('/admin/tenants/create', [
@@ -496,7 +496,7 @@ final class TenantOwnerCreationTest extends TestCase
         // All 7 regional fields must be non-null and match operator defaults
         $expectedTz = $settings['timezone'] ?? $settings['default_timezone'] ?? \App\Application\Business\BusinessService::DEFAULT_TIMEZONE;
         $expectedLocale = $settings['default_locale'] ?? \App\Engine\Locale::baseLocale();
-        $expectedCurrency = $settings['default_currency'] ?? 'EUR';
+        $expectedCurrency = $settings['default_currency'] ?? \App\Application\Business\BusinessService::DEFAULT_CURRENCY;
         $expectedDateFormat = $settings['date_format'] ?? 'Y-m-d';
         $expectedNumberFormat = $settings['number_format'] ?? 'period';
         $expectedTimeFormat = $settings['time_format'] ?? '24h';

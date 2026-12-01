@@ -1430,7 +1430,7 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
                         <label class="form-label" for="default_currency"><?= __('install.wizard.currency') ?></label>
                         <select id="default_currency" name="default_currency" class="form-input">
                             <?php
-                            $selectedCurrency = $session['default_currency'] ?? 'EUR';
+                            $selectedCurrency = $session['default_currency'] ?? $installDefaults['currency'];
                             foreach (get_supported_currencies() as $code => $label):
                             ?>
                             <option value="<?= $code ?>" <?= $selectedCurrency === $code ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>

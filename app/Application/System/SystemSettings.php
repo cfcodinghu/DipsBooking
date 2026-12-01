@@ -56,7 +56,7 @@ final class SystemSettings
         'brand_url' => '',
         'timezone' => \App\Application\Business\BusinessService::DEFAULT_TIMEZONE,
         'default_locale' => Locale::DEFAULT_LOCALE,
-        'default_currency' => 'EUR',
+        'default_currency' => \App\Application\Business\BusinessService::DEFAULT_CURRENCY,
         'date_format' => 'Y-m-d',
         'number_format' => 'period',
         'time_format' => '24h',

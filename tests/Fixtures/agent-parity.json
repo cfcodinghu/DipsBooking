@@ -203,7 +203,7 @@
     },
     "POST /install/step/4": {
       "handler": "App\\Controllers\\Install\\WizardController::stepFour",
-      "source_hash": "0726eaa65c3d1de5f5cfe4df6390a6895fe943cc81e71600db1fe96f1b488e0a",
+      "source_hash": "71e2a4ccef3f546d5deb871da88f9a51117b3d926b745912c329dc4c488c8128",
       "disposition": "trusted_browser",
       "operations": [
         "system_handoff"
@@ -219,7 +219,7 @@
     },
     "POST /install/step/5": {
       "handler": "App\\Controllers\\Install\\WizardController::stepFive",
-      "source_hash": "2fd18feaf3f03977e585d580fa572e3174c50a06791a306383dea38084d9ca2b",
+      "source_hash": "1bc7cc30f42c7b996819652fa9ccee995023ac7982e359d741aa70d00b9aa045",
       "disposition": "trusted_browser",
       "operations": [
         "system_handoff"

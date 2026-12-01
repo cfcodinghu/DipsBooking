@@ -49,6 +49,7 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 
 - A `config/locales.php`-ban csak a `hu` és az `en` marad; a többi 11 fordítás nélküli locale kikerül.
 - A `hu` locale-t és a `lang/hu/` fájlokat a P4 hozza létre; addig a lista változatlan.
+- **Kiegészítés (2026-12-01, `feature/hu-locale`):** a fordítás nélküli locale-ok nem kerülnek ki a `config/locales.php`-ból, hanem rejtve maradnak: a nyelvválasztók (`Locale::localeOptions()`) csak a lefordított `hu`-t és `en`-t kínálják, egy már használt rejtett locale-t viszont megtartanak. A `hu` az alapértelmezett és fallback locale.
 
 ## D6 — Ágmodell
 
@@ -61,3 +62,10 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 
 - A szabályok a `CLAUDE.md` „Munkafolyamat és tesztelés” szakaszában vannak: helyben csak lint és PHPStan fut, a PHPUnit-ot a GitHub Actions CI futtatja (ez az egyetlen kapu, a „Tenant isolation (required)” job kötelező). Push csak `feature/*` ágra megy, a PR base-e a `develop`.
 - Indoklás: a gép 4 GB RAM-os, a teljes helyi PHPUnit-futás 15–60 percig tart, a CI viszont gyors és erős.
+
+## D8 — Gép által olvasott szöveg angolul, a felület magyarul
+
+- Az Agent API (v1 és v2), az MCP szerver és az OAuth protokoll-végpontjai (`/oauth/token`, `/oauth/register`, `/oauth/revoke`, `/.well-known/oauth-*`) minden szövege angol, az alkalmazás locale-jától függetlenül: műveletnevek és -leírások, az OpenAPI/MCP contract, a problem details címei és a JSON-hibaüzenetek.
+- A felhasználói felület (admin, foglalási oldal, OAuth hozzájárulási oldal, agent-review oldal, a Kapcsolatok képernyő) és az e-mailek a felhasználó, illetve a vállalkozás nyelvén (alapból `hu`) maradnak.
+- Megvalósítás: a globális `MachineLocaleMiddleware` ezeken az útvonalakon `Locale::useMachineLocale()`-lal az `en`-t kényszeríti (`Locale::MACHINE_LOCALE`). Az Outbox a kézbesítést `Locale::preserving()`-be csomagolja, így egy e-mail a vállalkozás nyelvén készül, de a nyelvváltás nem szivárog vissza a kérés válaszába.
+- A parity gate és a contract hash-ek nem változnak (a hash nem tartalmazza a címeket és leírásokat), az `agent*.php` magyar fordításai a felületen jelennek meg.

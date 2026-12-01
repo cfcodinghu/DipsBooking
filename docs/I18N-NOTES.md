@@ -45,8 +45,8 @@ Megszólítás: udvarias, magázó, tegezés nélkül („Kérjük, adja meg…�
 ## Nyitott kérdések és ismert hiányok
 
 1. **Naptáresemény-leírás a foglalási oldalon.** A `resources/js/booking/app.js` a naptárba exportált esemény leírását angolul, beégetve írja (`"${nights} night stay"`, `"With ${staff}"`), míg a szerveroldali megfelelő (`agent-booking.calendar.*`) már fordított. A javításhoz új `booking.*` kulcs kell (en + hu), és a két oldal szövegét össze kell hangolni. Az i18n audit ezt nem jelzi.
-2. **Agent API / MCP leírások nyelve.** Az `agent*.php` szövegei (műveletnevek, leírások, OpenAPI/MCP contract) az alapértelmezett `hu` locale miatt magyarul jelennek meg az AI-klienseknek. Termékdöntés kell: maradjon-e így, vagy a gépi felületek angolul szóljanak (ahogy az audit a JSON-válaszoknál „English by design”-ként kezeli).
+2. **Agent API / MCP leírások nyelve – eldöntve (D8).** A gépi felületek (Agent API, MCP, OAuth protokoll) mindig angolul válaszolnak (`MachineLocaleMiddleware`); az `agent*.php` magyar fordításai a böngészős felületeken (Kapcsolatok, OAuth-hozzájárulás, agent-review) jelennek meg.
 3. **Angol JSON-hibaüzenetek.** Az `audit-i18n.py --include-api` 17 figyelmeztetése (pl. „Owner or operator access required.”) a `develop`-on is megvan; ezek nem mennek fordításon keresztül.
-4. **Alapértelmezett pénznem.** A telepítő és a `SystemSettings` alapértéke továbbra is `EUR`; a HUF csak a formázásban (tizedes nélkül) kapott külön kezelést. A HUF alapértelmezése termékdöntés.
+4. **Alapértelmezett pénznem – eldöntve.** Az új vállalkozások pénzneme alapból `HUF` (`BusinessService::DEFAULT_CURRENCY`, telepítő, létrehozó űrlap); a meglévő vállalkozásoké nem változik. A HUF tizedes nélkül jelenik meg (`Locale::ZERO_DECIMAL_CURRENCIES`).
 5. **Időzóna a telepítőben.** A szerveroldali alapérték `Europe/Budapest`, de a varázsló a böngésző időzónáját automatikusan előválasztja (ez upstream viselkedés, a súgószöveg is így írja).
 6. **Tesztkörnyezet.** A `scripts/test-isolated.php` `APP_FALLBACK_LOCALE=en`-t állít be, mert az örökölt upstream tesztek angol kimenetet ellenőriznek. A `hu` viselkedést a `HungarianLocaleTest` fedi le.

@@ -20,6 +20,13 @@ final class BusinessService
      */
     public const DEFAULT_TIMEZONE = 'Europe/Budapest';
 
+    /**
+     * Currency for new businesses when the operator has not set one. Like the
+     * timezone it applies at creation only: existing businesses keep theirs and
+     * the tenants.currency column default is left as the upstream schema has it.
+     */
+    public const DEFAULT_CURRENCY = 'HUF';
+
     public const FIELDS = [
         'id',
         'name',
@@ -299,7 +306,7 @@ final class BusinessService
         );
         return [
             'timezone' => ($settings['timezone'] ?? '') ?: ($settings['default_timezone'] ?? self::DEFAULT_TIMEZONE),
-            'currency' => $settings['default_currency'] ?? 'EUR',
+            'currency' => $settings['default_currency'] ?? self::DEFAULT_CURRENCY,
             'locale' => $settings['default_locale'] ?? \App\Engine\Locale::baseLocale(),
             'date_format' => $settings['date_format'] ?? 'Y-m-d',
             'number_format' => $settings['number_format'] ?? 'period',

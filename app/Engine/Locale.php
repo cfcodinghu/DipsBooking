@@ -45,6 +45,9 @@ final class Locale
     /** The base locale: default for new requests and fallback for missing strings. */
     public const DEFAULT_LOCALE = 'hu';
 
+    /** Locale of machine-read text: Agent API, MCP and OAuth protocol responses (D8). */
+    public const MACHINE_LOCALE = 'en';
+
     /**
      * Currencies displayed without minor units. HUF fillér coins were
      * withdrawn in 1999, so prices show whole forints.
@@ -114,6 +117,42 @@ final class Locale
     public static function baseLocale(): string
     {
         return self::$fallback;
+    }
+
+    /**
+     * Switch the request to the machine locale (D8).
+     *
+     * Agent API, MCP and OAuth protocol responses are read by programs and
+     * AI clients, so their text stays English whatever the installation's
+     * locale is. Formatting overrides of a previous tenant are dropped too.
+     */
+    public static function useMachineLocale(): void
+    {
+        self::$tenantOverrides = [];
+        self::setLocale(self::MACHINE_LOCALE);
+    }
+
+    /**
+     * Run $work and restore the active locale and tenant formatting afterwards.
+     *
+     * Outbox deliveries render each email in its tenant's locale; wrapping them
+     * keeps that switch from leaking into the rest of the request (for example
+     * an English Agent API response, or an admin page in another language).
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    public static function preserving(callable $work): mixed
+    {
+        $locale = self::$locale;
+        $overrides = self::$tenantOverrides;
+        try {
+            return $work();
+        } finally {
+            self::$locale = $locale;
+            self::$tenantOverrides = $overrides;
+        }
     }
 
     /**

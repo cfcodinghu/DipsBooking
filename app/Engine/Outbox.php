@@ -182,10 +182,12 @@ final class Outbox
             if (!isset($handlers[$row['topic']])) {
                 throw new \RuntimeException('unknown_delivery_topic');
             }
-            $result = Mailer::duringDelivery(
+            // Handlers switch to the tenant's locale to render mail; keep that
+            // switch from leaking into the caller's response (D8).
+            $result = Locale::preserving(static fn () => Mailer::duringDelivery(
                 $row['id'],
                 static fn () => $handlers[$row['topic']]((new PayloadCipher())->decrypt($row['payload_cipher']))
-            );
+            ));
             $deliberatelyHeld = is_array($result) && (
                 !empty($result['demo_suppressed'])
                 || !empty($result['logged'])

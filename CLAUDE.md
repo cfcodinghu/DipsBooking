@@ -116,7 +116,7 @@ Ez a szakasz felülírja a korábbi „Tesztelési szabály”-t (döntés: `doc
 
 ## Kötelező szabályok
 
-A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista, ágmodell, munkamód) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
+A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista, ágmodell, munkamód, gépi szövegek angolul — D8) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
 
 1. **Tenant-szűrés szerveroldalon.** Minden tenant-hez kötött lekérdezés a WHERE-ben `tenant_id`-re szűr, az *ellenőrzött* tenant azonosítóval. Tenant elérése mindig `App\Application\Shared\Access::tenant()` vagy `BusinessAccess::tenant()` útján (ezek ellenőrzik az aktor jogosultságát). Gyermek rekordot (booking, service, staff …) soha nem töltünk be csak `id` alapján — `id = ? AND tenant_id = ?`. A tenant-izoláció a meglévő `Access::tenant()` és `BusinessAccess::tenant()` rétegre épül: minden új útvonalnak ezt kell hívnia, mielőtt tenant-adathoz nyúl.
 2. **`tenant_id`-t sosem fogadunk a böngészőtől.** Űrlap- vagy JSON-mezőből érkező `tenant_id` nem kerülhet adatbázisba. Beszúráskor/módosításkor a `tenant_id` a szerver által feloldott tenant rekordból jön. *Megjegyzés:* a meglévő admin útvonalak (`/admin/tenants/{tenant_id}/…`) és az Agent API `business_id` mezője a tenantot csak *kiválasztják*; ezt az értéket kizárólag az `Access`/`BusinessAccess` jogosultság-ellenőrzés után szabad használni. Új kódban ezt a mintát ne bővítsük nyers request-értékkel.
