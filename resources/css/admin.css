@@ -6936,6 +6936,7 @@
 .vb-sidebar-link svg, .vb-sidebar-link [data-lucide] { color: var(--vb-text-tertiary); }
 .vb-sidebar-external { opacity: 1; }
 .vb-sidebar-footer { font-size: var(--vb-text-xs); color: var(--vb-text-tertiary); }
+.vb-sidebar-footer-link { color: inherit; text-decoration: underline; text-underline-offset: var(--space-1); }
 .vb-sidebar-close { display: none; }
 .vb-business-name { color: var(--vb-text-primary); text-decoration: none; }
 .vb-business-name:hover { text-decoration: underline; text-underline-offset: var(--space-1); }

@@ -1331,12 +1331,14 @@
 
         <!-- ── Footer (hidden in embed mode) ── -->
         <?php if (!($isEmbed ?? false)): ?>
-        <?php if (!empty($tenant['show_powered_by'])): ?>
         <footer class="vb-book-footer" x-show="!isLoading">
+            <?php if (!empty($tenant['show_powered_by'])): ?>
             <span><?= __('booking.footer.powered_by') ?></span>
             <a href="<?= htmlspecialchars(brand_url(), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><?= htmlspecialchars(app_name(), ENT_QUOTES, 'UTF-8') ?></a>
+            <span aria-hidden="true">·</span>
+            <?php endif; ?>
+            <a href="<?= e(source_url()) ?>" target="_blank" rel="noopener"><?= __('booking.footer.source_code') ?></a>
         </footer>
-        <?php endif; ?>
         <?php endif; ?>
     </div>
 
