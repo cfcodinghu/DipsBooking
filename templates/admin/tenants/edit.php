@@ -171,7 +171,7 @@ include __DIR__ . '/../partials/page-header.php';
     </div>
 
     <!-- Public Booking URL -->
-    <?php $bookingUrl = (isset($_SERVER['REQUEST_SCHEME']) ? $_SERVER['REQUEST_SCHEME'] : 'https') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/book/' . ($tenant['slug'] ?? ''); ?>
+    <?php $bookingUrl = app_url('/book/' . ($tenant['slug'] ?? '')); ?>
     <div class="vb-public-url-card vb-fade-in-up">
         <div class="vb-public-url-label"><?= __('admin.tenants.view_booking_page') ?></div>
         <div class="vb-public-url-control">

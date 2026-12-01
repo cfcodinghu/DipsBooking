@@ -16,8 +16,7 @@ $localeOptions   = $localeOptions ?? \App\Engine\Locale::localeOptions();
 $timezones       = $timezones ?? get_supported_timezones();
 $currencyOptions = $currencyOptions ?? get_supported_currencies();
 
-$baseUrl = (isset($_SERVER['REQUEST_SCHEME']) ? $_SERVER['REQUEST_SCHEME'] : 'https')
-    . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/book/';
+$baseUrl = app_url('/book/');
 
 ob_start();
 ?>

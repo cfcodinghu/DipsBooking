@@ -830,4 +830,36 @@ final class MailerTest extends TestCase
         $this->assertStringContainsString('Book Again', $html,
             'Cancellation email must contain "Book Again" CTA');
     }
+
+    /**
+     * Host-header poisoning: the "Book Again" link comes from APP_URL, never
+     * from the request Host (Mailer.php used HTTP_HOST before).
+     */
+    public function testCancellationBookAgainLinkIgnoresForgedHostHeader(): void
+    {
+        $method = new \ReflectionMethod(Mailer::class, 'renderCancellationEmail');
+        $render = static fn (): string => $method->invoke(null,
+            '#2563EB', 'Booking Cancelled', 'Hi Test,', '', 'Booking details', ['Date' => '2026-04-17'],
+            'Footer', 'Test Salon', 'VB', 'test-salon',
+        );
+        $priorEnv = $_ENV;
+        $priorServer = $_SERVER;
+        try {
+            $_ENV['APP_URL'] = 'https://booking.example';
+
+            $_SERVER['HTTP_HOST'] = 'attacker.example';
+            $_SERVER['REQUEST_SCHEME'] = 'http';
+            $forged = $render();
+            $this->assertStringContainsString('href="https://booking.example/book/test-salon"', $forged);
+            $this->assertStringNotContainsString('attacker.example', $forged);
+
+            // Positive control: the correct Host yields the same link.
+            $_SERVER['HTTP_HOST'] = 'booking.example';
+            $_SERVER['REQUEST_SCHEME'] = 'https';
+            $this->assertSame($forged, $render());
+        } finally {
+            $_ENV = $priorEnv;
+            $_SERVER = $priorServer;
+        }
+    }
 }

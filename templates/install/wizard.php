@@ -1615,7 +1615,14 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
 
                 <?php if (!empty($session['tenant_slug'])): ?>
                 <div class="booking-url">
-                    <?php $bookingUrl = app_url('/book/' . ($session['tenant_slug'] ?? '')); ?>
+                    <?php
+                    // A fresh install has no APP_URL yet (set by hand afterwards), so fall back to a same-site path.
+                    try {
+                        $bookingUrl = app_url('/book/' . ($session['tenant_slug'] ?? ''));
+                    } catch (\RuntimeException) {
+                        $bookingUrl = '/book/' . ($session['tenant_slug'] ?? '');
+                    }
+                    ?>
                     <a href="<?= htmlspecialchars($bookingUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank">
                         <?= htmlspecialchars($bookingUrl, ENT_QUOTES, 'UTF-8') ?>
                     </a>

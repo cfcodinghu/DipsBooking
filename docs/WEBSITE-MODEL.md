@@ -101,11 +101,8 @@ A beágyazott foglalás az adatbázisban `source = 'web'`-ként kerül rögzít�
 ### 2.1 Jelenlegi állapot
 
 - A tenant-feloldás kizárólag **slug** alapján történik, az útvonalban: `/book/{slug}`, `/api/{slug}/…`, `/embed/{slug}.js` (`app/routes.php:309-347`). A routing (FastRoute) a `Host` fejlécet nem nézi.
-- A `Host` fejlécet három hely használja:
-  - `EmbedController::script` a widget-szkriptbe írt originhez (`EmbedController.php:118-121`; csak `addslashes`, validálás nélkül);
-  - `CsrfMiddleware::isSameOrigin` az `Origin` összevetéséhez;
-  - a `Mailer` a feladó-cím tartalékához és a „foglaljon újra” linkhez (`Mailer.php:156, 1540, 1911-1912`).
-- A linkek többi része (`app_url()`, `Endpoints::baseUrl()`) az `APP_URL`-ből épül, ami élesben kötelezően be van állítva (`docs/RUNBOOK.md` 7. pont).
+- A `Host` fejlécet ma (a `feature/host-header-fix` után) csak a `CsrfMiddleware::isSameOrigin` használja, az `Origin` összevetéséhez; URL-t nem épít belőle. A korábbi Host-alapú linképítést (`EmbedController::script` widget-origin, `Mailer` feladó-tartalék és „foglaljon újra” link, HTTPS-átirányítás, admin másolható foglalási linkek) `app_url()`-re cseréltük.
+- Minden abszolút link (`app_url()`, `Endpoints::baseUrl()`) az `APP_URL`-ből épül. Élesben `APP_URL` nélkül az `app_url()` kivételt dob, a `Host` fejlécre nem esik vissza (`docs/DEPLOY-NOTES.md`, „`APP_URL`”).
 - Az Nginx egyetlen `server_name`-et szolgál ki (`docs/RUNBOOK.md` 5. pont), a TLS-t `certbot --nginx -d <domain>` adja (6. pont).
 - A session cookie host-only (`domain => ''`), tehát egy második hostnév nem kapja meg az admin session cookie-t.
 
@@ -119,13 +116,13 @@ A beágyazott foglalás az adatbázisban `source = 'web'`-ként kerül rögzít�
 | TLS | Hostnevenként tanúsítvány. Kézzel: `certbot --nginx -d foglalas.ugyfel.hu` (HTTP-01, a DNS-nek már a szerverre kell mutatnia). Sok ügyfélnél automatizálás kell (pl. igény szerinti tanúsítványkiadás reverse proxyval, vagy szkriptelt certbot); a választás nyitott kérdés. |
 | Nginx | Ügyfélenként `server` blokk (vagy közös blokk hostnév-listával); `location = /` → átirányítás vagy kiszolgálás a vállalkozás foglalóoldalára; `/admin`, `/login`, `/install`, `/oauth`, `/api/agent`, `/mcp` tiltása az ügyfél-hostokon; **`default_server` blokk, amely minden ismeretlen `Host`-ot eldob** (`return 444`), hogy hamis Host ne érjen el PHP-t. |
 | Tenant-feloldás Host alapján | Új `custom_domain` mező (egyedi index, migráció `up`/`down`-nal, `demo-seed.php`, `db_version`). Egy kis feloldó (pl. `TenantResolver::byHost()`), amely **csak ellenőrzött, aktív** domainre ad találatot. Ügyfél-hoston a slug-alapú útvonalak csak a hosthoz tartozó vállalkozást szolgálják ki (a `slug` és a host tenantja egyezzen, különben 404). |
-| Linkek | E-mailekben a kezelő- és „foglaljon újra” link: platformdomain vagy ügyféldomain? Ha az ügyféldomain, a `Mailer` és a `CustomerCapability::manageLink` linképítését a tenant domainjére kell állítani. A `Mailer.php:1911` jelenleg `HTTP_HOST`-ból épít linket, ami cron alatt (`HTTP_HOST` nincs) `localhost`-ot adhat — ez a domain-munkától függetlenül is ellenőrzendő. |
-| Beágyazás | `allowed_embed_domains`-be az ügyfél weboldalának hostja; a widget-szkript originje a kérés `Host`-jából jön, így ügyfél-hostról betöltve az ügyfél-hostra mutat. |
+| Linkek | E-mailekben a kezelő- és „foglaljon újra” link: platformdomain vagy ügyféldomain? Ha az ügyféldomain, a `Mailer` és a `CustomerCapability::manageLink` linképítését a tenant domainjére kell állítani. A korábbi `Mailer.php:1911` `HTTP_HOST`-alapú linkje javítva: ma `app_url()`-ből épül (cron alatt is helyes). |
+| Beágyazás | `allowed_embed_domains`-be az ügyfél weboldalának hostja; a widget-szkript originje ma az `APP_URL` (platformdomain), ügyfél-hostra csak a 2.5 szerinti ellenőrzött feloldással mutathat. |
 | Admin felület | Domain megadása, DNS-ellenőrzés (pl. TXT-rekord vagy a CNAME célja), állapot (függőben / ellenőrzött / tanúsítvány kész). Ha új admin route, a tenant-izolációs teszt (`tests/Support/TenantIsolation.php`) felveszi; Agent API parity-sor is kell. |
 
 ### 2.3 Biztonsági kockázatok
 
-- **Host-fejléc hamisítás.** Ha a tenant-feloldás a `Host` fejlécre épül, a kliens azt szabadon küldi. Védelem: az Nginx csak ismert hostneveket enged tovább (`default_server` → 444); az alkalmazás a hostot csak az adatbázisban *ellenőrzöttként* jelölt domainlistával veti össze; ismeretlen hostnál 404, soha nem „alapértelmezett tenant”. Abszolút linket (e-mail, OAuth audience, widget-origin) nem építünk ellenőrizetlen `Host`-ból. A mai `EmbedController::script` ezt megteszi; a szkript 1 óráig nyilvánosan gyorsítótárazható, ezért egy jövőbeli CDN/proxy-gyorsítótár mögött a hamis `Host` gyorsítótár-mérgezést okozhat, ha a gyorsítótár kulcsa nem tartalmazza a hostot.
+- **Host-fejléc hamisítás.** Ha a tenant-feloldás a `Host` fejlécre épül, a kliens azt szabadon küldi. Védelem: az Nginx csak ismert hostneveket enged tovább (`default_server` → 444); az alkalmazás a hostot csak az adatbázisban *ellenőrzöttként* jelölt domainlistával veti össze; ismeretlen hostnál 404, soha nem „alapértelmezett tenant”. Abszolút linket (e-mail, OAuth audience, widget-origin) nem építünk ellenőrizetlen `Host`-ból. Az `EmbedController::script` korábban ezt tette (a szkript 1 óráig nyilvánosan gyorsítótárazható, így CDN/proxy mögött gyorsítótár-mérgezést okozhatott); ma az originje az `APP_URL`. Javítva a `feature/host-header-fix` ágon: minden abszolút link `app_url()`-ből épül, élesben `APP_URL` nélkül hibával áll meg (2.5).
 - **Tenant-izoláció.** A Host-alapú feloldás csak a *nyilvános* felületen választ tenantot, és ugyanúgy szűr `tenant_id`-re, mint ma a slug (CLAUDE.md 1–2. szabály). Az admin és az Agent API jogosultsága nem függhet a hostnévtől; az admin csak a platform-domainen fut. Domain-elfoglalás ellen: egy domain csak ellenőrzés (DNS-bizonyíték) után kapcsolódhat tenanthoz, és egy domain egyszerre csak egyhez (egyedi index).
 - **Lógó DNS (subdomain takeover).** Ha az ügyfél elhagyja a platformot, de a CNAME megmarad, a rekord a platformra mutat. A tenant törlésekor / domain-eltávolításkor a hostot az Nginxből is ki kell venni, és a domain nem rendelhető automatikusan másik tenanthoz.
 - **Session és cookie.** Ügyfél-hoston nem futhat bejelentkezés: a host-only cookie ezt ma is elválasztja, de a `/login` és `/admin` tiltása az Nginxben megakadályozza, hogy egy ügyféldomain admin-belépési oldalt mutasson (adathalász-látszat).
@@ -141,6 +138,15 @@ A beágyazott foglalás az adatbázisban `source = 'web'`-ként kerül rögzít�
 | Önkiszolgáló egyedi domain | Admin UI, DNS-ellenőrzés, automatikus TLS, Nginx-generálás vagy proxy, domain-eltávolítás, Agent API parity, dokumentáció | **nagy** |
 
 **MVP-be minimálisan:** a kézi aldomain-változat, és csak `foglalas.<ügyfél>.hu` formában (CNAME, apex nélkül), az első néhány ügyfélnél; a `default_server` 444 blokk és az admin-útvonalak tiltása az ügyfél-hostokon kötelező része. Ez a RUNBOOK kiegészítése, kódváltoztatás nélkül. A működést (főleg a foglalás POST-ját és a kezelő linkeket) éles előtt kézzel ki kell próbálni.
+
+### 2.5 Engedélyezett hostok — tervezett kapcsolódási pont (nincs megépítve)
+
+Ma az abszolút URL egyetlen forrása az `app_url()` (`app/helpers.php`), és az csak az `APP_URL`-t ismeri. Egyedi domainnél a hostlistát **ide** kell bekötni, nem az egyes hívókba:
+
+- **Linkek:** egy új, tenant-tudatos építő (pl. `tenant_url(array $tenant, string $path)`), amely a tenant *ellenőrzött* `custom_domain`-jét adja, ha van, különben `app_url($path)`-t. A kérés `Host` fejléce itt sem forrás: a domain az adatbázisból jön, nem a kérésből. Érintett hívók: `Mailer::buildManageUrl`, a „foglaljon újra” link (`renderCancellationEmail`), `CustomerCapabilityRecovery`, a `Mailer.php` `bookingPageUrl`-je.
+- **Kérés-oldali ellenőrzés:** a tervezett `TenantResolver::byHost()` (2.2) a bejövő `Host`-ot csak az ellenőrzött domainlistával veti össze; találat nélkül 404. Ez a feloldás, nem linképítés: az `app_url()` ettől függetlenül nem olvassa a `Host`-ot.
+- **Widget-origin:** `EmbedController::script` ma `app_url()`; ügyfél-hostról betöltve a `TenantResolver::byHost()` találata adhatja az ügyfél-hostot (a kódban jelölve).
+- **Nem változik:** a slug-alapú tenant-feloldás, az admin, az OAuth kibocsátó (`Endpoints::baseUrl()`) és az Agent API a platform `APP_URL`-jén marad.
 
 ---
 

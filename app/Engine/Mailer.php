@@ -153,7 +153,7 @@ final class Mailer
             $mail->SMTPDebug  = 0;
 
             // Sender — tenant-scoped emails override the display name
-            $fromAddress   = $config['mail_from_address'] ?: 'noreply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+            $fromAddress   = $config['mail_from_address'] ?: self::defaultFromAddress();
             $effectiveName = self::resolveEffectiveFromName($fromName, $config);
             $mail->setFrom($fromAddress, $effectiveName);
 
@@ -1371,6 +1371,22 @@ final class Mailer
     }
 
     /**
+     * Sender fallback when no from address is configured: noreply@ the APP_URL
+     * host, never the client-sent Host header. The installer can send mail
+     * before APP_URL exists, so a missing APP_URL degrades to localhost here.
+     */
+    private static function defaultFromAddress(): string
+    {
+        try {
+            $host = parse_url(app_url(), PHP_URL_HOST);
+        } catch (\RuntimeException) {
+            $host = null;
+        }
+
+        return 'noreply@' . (is_string($host) && $host !== '' ? $host : 'localhost');
+    }
+
+    /**
      * Resolve the effective From display name.
      *
      * Priority: explicit $fromName (tenant business name for tenant-scoped emails)
@@ -1537,7 +1553,7 @@ final class Mailer
             return ['sent' => false, 'error' => 'Resend transport requires the cURL extension', 'log_id' => $logId];
         }
 
-        $fromAddress   = $config['mail_from_address'] ?: 'noreply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $fromAddress   = $config['mail_from_address'] ?: self::defaultFromAddress();
         $effectiveName = self::resolveEffectiveFromName($fromName, $config);
         $from          = $effectiveName !== '' ? "{$effectiveName} <{$fromAddress}>" : $fromAddress;
 
@@ -1908,8 +1924,8 @@ final class Mailer
         $bookAgainLabel = $ctaLabel !== '' ? $ctaLabel : __('email.cancellation.book_again');
         $bookAgainUrl = '';
         if ($tenantSlug !== '') {
-            $baseUrl = rtrim($_SERVER['REQUEST_SCHEME'] ?? 'https', '/') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-            $bookAgainUrl = $baseUrl . '/book/' . $h($tenantSlug);
+            // APP_URL, not the request Host: a forged Host must not reach the email (and cron has none).
+            $bookAgainUrl = $h(app_url('/book/' . rawurlencode($tenantSlug)));
         }
 
         $ctaHtml = '';

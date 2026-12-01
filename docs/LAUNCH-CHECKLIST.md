@@ -38,7 +38,7 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | B2 | Telepítő varázsló lefutott (adatbázis, migrációk, operátori fiók) | Üzemeltető | Operátori belépés működik; létezik a `storage/keys/agent-payload.key` | Igen | RB 6.3 |
 | B3 | `APP_ENV=production` kézzel beírva (a varázsló nem írja) | Üzemeltető | A `.env`-ben szerepel | Igen | RB 7, 11 |
 | B4 | `APP_DEBUG=false`, `APP_TIMEZONE=UTC`, `APP_LOCALE=hu`, `FORCE_HTTPS=true` | Üzemeltető | A `.env` a RB 7. pont mintájával egyezik | Igen | RB 7 |
-| B5 | `APP_URL=https://<domain>`, csak origin (útvonal nélkül) | Üzemeltető | Egy e-mailben kapott link a helyes domainre mutat | Igen | RB 7 |
+| B5 | `APP_URL=https://<domain>`, csak origin (útvonal nélkül) — **kötelező**: nélküle élesben minden linképítés hibát dob, a `Host` fejlécre nincs visszaesés (host-fejléc mérgezés elleni védelem) | Üzemeltető | A `.env`-ben szerepel; egy hamis `Host` fejléccel kért belépési link e-mailje is `https://<domain>`-ra mutat | Igen | RB 7, DEPLOY-NOTES „`APP_URL`” |
 | B6 | `SOURCE_URL` a ténylegesen futó kód forrására mutat (AGPL §13) | Üzemeltető | Az admin oldalsáv és a foglalási oldal lábléce a fork elérhető forrására visz | Igen | RB 7, CLAUDE.md 6. szabály |
 | B7 | `AGENT_API_V1_ENABLED` nincs bekapcsolva | Üzemeltető | `https://<domain>/api/agent/v1/schema` → 404 | Igen | D1 |
 | B8 | `TRUSTED_PROXIES` csak reverse proxy / CDN esetén | Üzemeltető | Proxy nélkül nincs beállítva | Nem | RB 7 |

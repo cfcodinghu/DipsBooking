@@ -20,7 +20,7 @@ ob_start();
     <div class="vb-dashboard-actions">
         <a href="<?= $tenantPath ?>/bookings/create" class="vb-btn vb-btn-primary"><i data-lucide="plus"></i><?= __('admin.bookings.new_booking') ?></a>
         <button type="button" class="vb-btn vb-btn-secondary vb-copy-btn" @click="copyBookingUrl"
-                data-copy-url="<?= htmlspecialchars(($_SERVER['REQUEST_SCHEME'] ?? 'https') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/book/' . ($tenant['slug'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                data-copy-url="<?= htmlspecialchars(app_url('/book/' . ($tenant['slug'] ?? '')), ENT_QUOTES, 'UTF-8') ?>">
             <span class="vb-copy-icon"><i data-lucide="copy"></i></span><span class="vb-copy-check"><i data-lucide="check"></i></span>
             <?= __('admin.common.copy_booking_url') ?>
         </button>
