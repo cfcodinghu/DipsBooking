@@ -76,6 +76,9 @@ foreach ($installSettings as $key => $value) {
         Database::upsertSetting($key, $value);
     }
 }
+// The development install is Hungarian: force the default locale even when an
+// earlier install or seed already wrote another value (APP_ENV=local only).
+Database::upsertSetting('default_locale', 'hu');
 
 // ── Operator ──────────────────────────────────────────────────────────────
 if (Database::query('SELECT 1 FROM `auth_emails` WHERE `email` = ?', [OPERATOR_EMAIL]) === []) {

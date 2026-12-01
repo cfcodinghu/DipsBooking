@@ -2,6 +2,8 @@
 
 A környezet felállítása (Docker, `make up`, `make seed`, seed fiókok) a `CLAUDE.md` „Futtatás” szakaszában van. Ez a fájl a helyi tesztelés szabályát rögzíti.
 
+A helyi `.env`-ben `APP_LOCALE=hu` legyen; a seed újrafuttatása a két teszt-vállalkozást törli és újra létrehozza, így azok új tenant-azonosítókat kapnak.
+
 ## Tesztelési szabály
 
 A fejlesztőgép 4 GB RAM-os. A teljes PHPUnit-sor (~2000 teszt) helyben lassú, és memóriahiány miatt megszakadhat.
