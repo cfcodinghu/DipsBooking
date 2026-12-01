@@ -406,11 +406,12 @@ final class WizardController
 
         if (!empty($errors)) {
             // Preserve submitted regional values so the form re-renders with them
-            $_SESSION['install']['timezone']      = $request->string('timezone', 'UTC');
-            $_SESSION['install']['locale']        = $request->string('locale', 'en');
+            $defaults = self::regionalDefaults();
+            $_SESSION['install']['timezone']      = $request->string('timezone', $defaults['timezone']);
+            $_SESSION['install']['locale']        = $request->string('locale', $defaults['locale']);
             $_SESSION['install']['default_currency'] = $request->string('default_currency', 'EUR');
-            $_SESSION['install']['date_format']   = $request->string('date_format', 'Y-m-d');
-            $_SESSION['install']['number_format'] = $request->string('number_format', 'period');
+            $_SESSION['install']['date_format']   = $request->string('date_format', $defaults['date_format']);
+            $_SESSION['install']['number_format'] = $request->string('number_format', $defaults['number_format']);
             $_SESSION['install']['time_format']   = $request->string('time_format', '24h');
             $_SESSION['install']['week_start']    = $request->string('week_start', '1');
 
@@ -439,21 +440,22 @@ final class WizardController
         );
 
         // Store global settings
-        $timezone = $request->string('timezone', 'UTC') ?: 'UTC';
+        $defaults = self::regionalDefaults();
+        $timezone = $request->string('timezone', $defaults['timezone']) ?: $defaults['timezone'];
         if (!in_array($timezone, get_supported_timezones(), true)) {
-            $timezone = 'UTC';
+            $timezone = $defaults['timezone'];
         }
-        $locale = $request->string('locale', 'en') ?: 'en';
+        $locale = $request->string('locale', $defaults['locale']) ?: $defaults['locale'];
         if (!Locale::isSupported($locale)) {
-            $locale = 'en';
+            $locale = $defaults['locale'];
         }
-        $dateFormat = $request->string('date_format', 'Y-m-d') ?: 'Y-m-d';
-        if (!in_array($dateFormat, ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y'], true)) {
-            $dateFormat = 'Y-m-d';
+        $dateFormat = $request->string('date_format', $defaults['date_format']) ?: $defaults['date_format'];
+        if (!in_array($dateFormat, ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y', 'Y. m. d.'], true)) {
+            $dateFormat = $defaults['date_format'];
         }
-        $numberFormat = $request->string('number_format', 'period') ?: 'period';
+        $numberFormat = $request->string('number_format', $defaults['number_format']) ?: $defaults['number_format'];
         if (!in_array($numberFormat, ['period', 'comma', 'space'], true)) {
-            $numberFormat = 'period';
+            $numberFormat = $defaults['number_format'];
         }
         $timeFormat = $request->string('time_format', '24h') ?: '24h';
         if (!in_array($timeFormat, ['12h', '24h'], true)) {
@@ -496,6 +498,25 @@ final class WizardController
         FormState::toast('success', __('install.flash.operator_created'));
 
         return Response::redirect('/install?step=5');
+    }
+
+    /**
+     * Regional defaults the installer pre-selects: the base locale (hu) with
+     * its date and number conventions, and the Europe/Budapest timezone for
+     * the first business.
+     *
+     * @return array{timezone: string, locale: string, date_format: string, number_format: string}
+     */
+    public static function regionalDefaults(): array
+    {
+        $hungarian = Locale::baseLocale() === 'hu';
+
+        return [
+            'timezone'      => \App\Application\Business\BusinessService::DEFAULT_TIMEZONE,
+            'locale'        => Locale::baseLocale(),
+            'date_format'   => $hungarian ? 'Y. m. d.' : 'Y-m-d',
+            'number_format' => $hungarian ? 'space' : 'period',
+        ];
     }
 
     public function stepFive(Request $request): Response
@@ -543,11 +564,11 @@ final class WizardController
                 $request->string('booking_pattern'),
                 $brandColor,
                 $this->contrastColor($brandColor),
-                $_SESSION['install']['timezone'] ?? 'UTC',
+                $_SESSION['install']['timezone'] ?? self::regionalDefaults()['timezone'],
                 $_SESSION['install']['default_currency'] ?? 'EUR',
-                $_SESSION['install']['default_locale'] ?? 'en',
-                $_SESSION['install']['date_format'] ?? 'Y-m-d',
-                $_SESSION['install']['number_format'] ?? 'period',
+                $_SESSION['install']['default_locale'] ?? self::regionalDefaults()['locale'],
+                $_SESSION['install']['date_format'] ?? self::regionalDefaults()['date_format'],
+                $_SESSION['install']['number_format'] ?? self::regionalDefaults()['number_format'],
                 $_SESSION['install']['time_format'] ?? '24h',
                 $_SESSION['install']['week_start'] ?? '1',
             ]

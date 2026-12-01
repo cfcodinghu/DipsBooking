@@ -699,44 +699,38 @@ final class LocaleTest extends TestCase
     }
 
     // ════════════════════════════════════════════════════════════════
-    // Locale Picker: all 12 registry locales selectable
+    // Locale Picker: only translated locales are selectable
     // ════════════════════════════════════════════════════════════════
 
-    public function testLocaleOptionsExposesAllTwelveLocales(): void
+    public function testLocaleOptionsExposesOnlyTranslatedLocales(): void
     {
         $options = Locale::localeOptions();
-        $expected = ['en', 'nl', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pt', 'pl', 'tr', 'ar'];
+        $codes = array_keys($options);
+        sort($codes);
 
-        foreach ($expected as $code) {
-            $this->assertArrayHasKey($code, $options, "Locale '{$code}' must be selectable in admin");
-        }
-        $this->assertCount(12, $options, 'Exactly 12 locales must be selectable');
+        $this->assertSame(['en', 'hu'], $codes, 'Only locales with a lang/ directory are selectable');
     }
 
-    public function testLocaleOptionsEnglishIsFirst(): void
+    public function testLocaleOptionsBaseLocaleIsFirst(): void
     {
         $options = Locale::localeOptions();
         $keys = array_keys($options);
-        $this->assertSame('en', $keys[0], 'English must be the first option');
+        $this->assertSame(Locale::baseLocale(), $keys[0], 'The base locale must be the first option');
     }
 
     public function testLocaleOptionsIncludesNativeNames(): void
     {
-        $options = Locale::localeOptions();
-        // Arabic should show "Arabic (العربية)"
-        $this->assertStringContainsString('العربية', $options['ar']);
-        // Japanese should show "Japanese (日本語)"
-        $this->assertStringContainsString('日本語', $options['ja']);
+        $this->assertStringContainsString('Magyar', Locale::localeOptions()['hu']);
+        // A hidden locale already in use keeps its native label
+        $this->assertStringContainsString('العربية', Locale::localeOptions('ar')['ar']);
     }
 
-    public function testLocaleOptionsDoesNotRequireTranslationDirectories(): void
+    public function testUntranslatedLocalesAreHiddenButStayRegistered(): void
     {
-        // Even though only lang/en/ exists, all 12 locales must be returned
         $this->assertTrue(Locale::hasTranslations('en'));
         $this->assertFalse(Locale::hasTranslations('ar'));
-        // But ar must still be in localeOptions
-        $options = Locale::localeOptions();
-        $this->assertArrayHasKey('ar', $options);
+        $this->assertTrue(Locale::isSupported('ar'));
+        $this->assertArrayNotHasKey('ar', Locale::localeOptions());
     }
 
     // ════════════════════════════════════════════════════════════════

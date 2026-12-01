@@ -34,7 +34,33 @@ A `NowSquare/VoxelBooking` (upstream) változásai a `develop`-ba jönnek, soha 
 | `app/Middleware/AuthMiddleware.php` | A kérésenkénti tagság-ellenőrzés és szerepkör-frissítés (D2) | Az upstream változását a mi ellenőrzésünk köré illeszd; az `Access::sessionMember()` hívás nem kerülhet ki. |
 | `app/Application/Shared/Access.php` | A tenant-hozzáférés ellenőrzése (`tenant()`, `sessionMember()`) | Mindkét oldal logikáját tartsd meg; ha az upstream új metódust ad, az is az ellenőrzött tenantra szűrjön (CLAUDE.md 1–2. szabály). |
 | `docs/agent-api/parity-ledger.md`, `tests/Fixtures/agent-parity.json` | Mindkét oldal sorai | Uniót képezz, ne válassz oldalt; utána `php scripts/check-agent-parity.php --check-render`. |
-| `app/Migrations/NNN_*.php` | A mi migrációink (pl. `043_api_keys_tenant.php`) | Ha az upstream ugyanazt a sorszámot használja, az upstream fájl tartja a számát (az upstream-telepítések már így futtatták), a mi migrációnk a következő szabad számra kerül. Ellenőrizd, hogy a `Migrator` a már lefutott migrációt fájlnév szerint tartja-e nyilván; ha igen, az átnevezéshez külön upgrade-lépés kell. A `demo-seed.php`-t és a `db_version`-t is igazítsd. |
+| `app/Migrations/NNN_*.php` | A mi migrációink (pl. `043_api_keys_tenant.php`) | A lent leírt **migrációs számozási szabály** szerint: a nálunk már kiadott migráció száma soha nem változik, az ütköző vagy túl alacsony számú upstream migráció kap új számot. |
 | `vendor/`, `public/assets/`, `storage/demo/demo.db` | — | Ne kézzel oldd fel: vedd bármelyik oldalt, majd építsd újra (5. lépés). |
 
 Kétség esetén a mi biztonsági változtatásunk (D1, D2, tenant-izoláció) az erősebb; az upstream funkciót igazítjuk hozzá.
+
+## Migrációs számozási szabály
+
+**Hogyan követi a `Migrator` a lefutott migrációkat** (`app/Engine/Migrator.php`): nem fájlnév szerint, hanem egyetlen számlálóval. A `settings.db_version` a legmagasabb lefutott sorszám; minden futáskor azok a fájlok futnak, amelyek `NNN_` előtagja **nagyobb** ennél, növekvő sorrendben, és utánuk a `db_version` a fájl sorszámára áll.
+
+**Miért nem biztonságos a korábbi javaslat** („az upstream fájl tartja a számát, a miénk a következő szabad számra kerül”) egy már telepített rendszeren:
+
+- A miénk átszámozása után (pl. `043` → `044`) a telepített rendszeren `db_version = 43`, így a már lefutott migrációnk **másodszor is lefut** (duplikált `ALTER`/`CREATE` → hibával megáll a frissítés, vagy kétszer hajtja végre az adatmódosítást).
+- Az upstream `043`-as fájlja ugyanott **soha nem fut le**, mert `43 > 43` hamis, és erről semmilyen hibaüzenet nem szól.
+- Ugyanez igaz minden olyan upstream migrációra, amelynek száma nem nagyobb a nálunk már kiadott legmagasabb számnál (pl. az upstream egy kihagyott számot, `036`/`037`/`040`, utólag felhasznál).
+
+**A javított szabály:**
+
+1. A DipsBooking-ban egyszer már kiadott (`develop`-ba került) migráció **számát és tartalmát soha nem változtatjuk**.
+2. Upstream szinkronkor minden olyan bejövő upstream migrációt, amelynek sorszáma ütközik egy nálunk lévővel **vagy nem nagyobb** a nálunk kiadott legmagasabb sorszámnál, a merge-commitban `git mv`-vel átnevezünk a következő szabad számra (a mi legmagasabb számunk fölé). Ez biztonságos, mert DipsBooking-telepítésen az upstream fájl még sosem futott. A fájl tartalmát nem módosítjuk.
+3. Az átszámozást ebben a dokumentumban, egy táblázatban rögzítjük (upstream név → DipsBooking név, upstream commit), hogy a következő szinkronnál a git rename-követése és a felülvizsgáló is lássa.
+4. Upstream-ről közvetlenül átálló telepítéseket (amelyek már az upstream számozással futottak) nem támogatunk migrációs úton; ilyen esetben adatbázis-export/import kell.
+5. Séma-változásnál a `demo-seed.php` sémáját is igazítjuk, a `db_version` a legmagasabb migrációs sorszám, a `demo.db`-t újrageneráljuk (CLAUDE.md, „Kódolási konvenciók”).
+
+Hosszabb távon a fájlnév szerinti nyilvántartás (lefutott migrációk táblája) megszüntetné ezt a kockázatot; ez a `Migrator` down-támogatásával (CLAUDE.md 3. szabály) együtt, külön jóváhagyott feladat.
+
+**Következmény a `hu` bevezetésére:** az új vállalkozások `Europe/Budapest` időzónáját nem séma-alapértékkel (`tenants.timezone`), hanem alkalmazásszinten adjuk meg (`BusinessService::DEFAULT_TIMEZONE`, telepítő varázsló). A vállalkozás létrehozásakor az időzóna amúgy is mindig explicit értékkel kerül be, így séma-migrációra nem volt szükség, és a meglévő vállalkozások időzónája nem változik.
+
+| Upstream migráció | DipsBooking migráció | Upstream commit |
+|---|---|---|
+| — | — | — |

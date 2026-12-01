@@ -1403,7 +1403,8 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
                     <label class="form-label" for="timezone"><?= __('install.wizard.timezone') ?></label>
                     <select id="timezone" name="timezone" class="form-input">
                         <?php
-                        $browserTz = $session['timezone'] ?? 'UTC';
+                        $installDefaults = \App\Controllers\Install\WizardController::regionalDefaults();
+                        $browserTz = $session['timezone'] ?? $installDefaults['timezone'];
                         foreach (get_supported_timezones() as $tz):
                         ?>
                         <option value="<?= htmlspecialchars($tz, ENT_QUOTES, 'UTF-8') ?>" <?= $browserTz === $tz ? 'selected' : '' ?>><?= htmlspecialchars(format_timezone($tz), ENT_QUOTES, 'UTF-8') ?></option>
@@ -1417,7 +1418,7 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
                         <label class="form-label" for="locale"><?= __('install.wizard.locale') ?></label>
                         <select id="locale" name="locale" class="form-input">
                             <?php
-                            $selectedLocale = $session['locale'] ?? 'en';
+                            $selectedLocale = $session['locale'] ?? $installDefaults['locale'];
                             foreach (\App\Engine\Locale::localeOptions() as $code => $label):
                             ?>
                             <option value="<?= $code ?>" <?= $selectedLocale === $code ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
@@ -1450,8 +1451,9 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
                                 'm/d/Y'  => '04/19/2026',
                                 'd-m-Y'  => '19-04-2026',
                                 'd.m.Y'  => '19.04.2026',
+                                'Y. m. d.' => '2026. 04. 19.',
                             ];
-                            $selectedDateFormat = $session['date_format'] ?? 'Y-m-d';
+                            $selectedDateFormat = $session['date_format'] ?? $installDefaults['date_format'];
                             foreach ($dateFormats as $fmt => $example):
                             ?>
                             <option value="<?= $fmt ?>" <?= $selectedDateFormat === $fmt ? 'selected' : '' ?>><?= $example ?></option>
@@ -1463,7 +1465,7 @@ $displayStep = is_numeric($step) ? (int) $step : (str_starts_with((string) $step
                         <select id="number_format" name="number_format" class="form-input">
                             <?php
                             $numberFormats = \App\Engine\Locale::numberFormatPresets();
-                            $selectedNumberFormat = $session['number_format'] ?? 'period';
+                            $selectedNumberFormat = $session['number_format'] ?? $installDefaults['number_format'];
                             foreach ($numberFormats as $key => $example):
                             ?>
                             <option value="<?= $key ?>" <?= $selectedNumberFormat === $key ? 'selected' : '' ?>><?= $example ?></option>

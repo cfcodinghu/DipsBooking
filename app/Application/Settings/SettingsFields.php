@@ -34,7 +34,7 @@ final class SettingsFields
                 'currency' => ['type' => 'string', 'pattern' => '^[A-Z]{3}$'],
                 'week_start' => ['type' => 'integer', 'enum' => [0, 1, 6]],
                 'time_format' => ['type' => 'string', 'enum' => ['12h', '24h']],
-                'date_format' => ['type' => 'string', 'enum' => ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y']],
+                'date_format' => ['type' => 'string', 'enum' => ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y', 'Y. m. d.']],
                 'number_format' => ['type' => 'string', 'enum' => ['period', 'comma', 'space']],
             ],
             'branding' => [

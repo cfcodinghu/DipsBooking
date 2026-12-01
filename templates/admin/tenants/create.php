@@ -22,7 +22,7 @@ $activePage = 'tenants';
 
 $timezones = get_supported_timezones();
 $currencies = get_supported_currencies();
-$defaultTimezone = $defaultTimezone ?? 'UTC';
+$defaultTimezone = $defaultTimezone ?? \App\Application\Business\BusinessService::DEFAULT_TIMEZONE;
 
 $patterns = [
     'timeslot' => [

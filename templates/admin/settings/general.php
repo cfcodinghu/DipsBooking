@@ -60,8 +60,9 @@ include dirname(__DIR__, 2) . '/partials/settings-tabs.php';
                     <label for="default_locale" class="vb-label"><?= __('admin.settings.locale_label') ?></label>
                     <select id="default_locale" name="default_locale" class="vb-select">
                         <?php
-                        $currentLocale = $settings['default_locale'] ?? 'en';
-                        foreach ($localeOptions as $code => $label):
+                        $currentLocale = $settings['default_locale'] ?? \App\Engine\Locale::baseLocale();
+                        // A hidden (untranslated) locale already in use stays selectable.
+                        foreach ($localeOptions + \App\Engine\Locale::localeOptions($currentLocale) as $code => $label):
                         ?>
                         <option value="<?= $code ?>" <?= $currentLocale === $code ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
@@ -86,7 +87,7 @@ include dirname(__DIR__, 2) . '/partials/settings-tabs.php';
                     <label for="date_format" class="vb-label"><?= __('admin.settings.date_format_label') ?></label>
                     <select id="date_format" name="date_format" class="vb-select">
                         <?php
-                        $formats = ['Y-m-d' => '2026-03-27', 'd/m/Y' => '27/03/2026', 'm/d/Y' => '03/27/2026', 'd-m-Y' => '27-03-2026', 'd.m.Y' => '27.03.2026'];
+                        $formats = ['Y-m-d' => '2026-03-27', 'd/m/Y' => '27/03/2026', 'm/d/Y' => '03/27/2026', 'd-m-Y' => '27-03-2026', 'd.m.Y' => '27.03.2026', 'Y. m. d.' => '2026. 03. 27.'];
                         foreach ($formats as $fmt => $example):
                         ?>
                             <option value="<?= $fmt ?>" <?= ($settings['date_format'] ?? 'Y-m-d') === $fmt ? 'selected' : '' ?>><?= $example ?></option>

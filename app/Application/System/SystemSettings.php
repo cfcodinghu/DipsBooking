@@ -54,8 +54,8 @@ final class SystemSettings
     private const DEFAULTS = [
         'app_name' => 'VoxelBooking',
         'brand_url' => '',
-        'timezone' => 'UTC',
-        'default_locale' => 'en',
+        'timezone' => \App\Application\Business\BusinessService::DEFAULT_TIMEZONE,
+        'default_locale' => Locale::DEFAULT_LOCALE,
         'default_currency' => 'EUR',
         'date_format' => 'Y-m-d',
         'number_format' => 'period',
@@ -190,7 +190,11 @@ final class SystemSettings
 
         $env = self::ENV[$key] ?? null;
         $value = $env !== null ? ($_ENV[$env] ?? $_SERVER[$env] ?? getenv($env)) : false;
-        return $value !== false && $value !== '' ? (string) $value : (self::DEFAULTS[$key] ?? '');
+        if ($value !== false && $value !== '') {
+            return (string) $value;
+        }
+
+        return $key === 'default_locale' ? Locale::baseLocale() : (self::DEFAULTS[$key] ?? '');
     }
 
     private static function validate(string $section, mixed $changes): array
@@ -235,7 +239,7 @@ final class SystemSettings
                 'timezone' => in_array($value, get_supported_timezones(), true),
                 'default_locale' => Locale::isSupported($value),
                 'default_currency' => array_key_exists($value, get_supported_currencies()),
-                'date_format' => in_array($value, ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y'], true),
+                'date_format' => in_array($value, ['Y-m-d', 'd/m/Y', 'm/d/Y', 'd-m-Y', 'd.m.Y', 'Y. m. d.'], true),
                 'number_format' => in_array($value, ['period', 'comma', 'space'], true),
                 'time_format' => in_array($value, ['12h', '24h'], true),
                 'week_start' => in_array($value, ['0', '1', '6'], true),
