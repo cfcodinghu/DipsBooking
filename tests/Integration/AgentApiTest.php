@@ -56,11 +56,16 @@ final class AgentApiTest extends TestCase
             // Clean up test keys
             Database::execute("DELETE FROM `api_keys` WHERE `name` LIKE 'test_%'");
 
+            // Get a tenant ID for testing; v1 keys read only the business they
+            // are bound to (docs/DECISIONS.md, D1).
+            TestFixtures::provision();
+            self::$tenantId = TestFixtures::BUSINESS_TENANT_ID;
+
             // Create agent-role test key
             self::$validKey = 'vb_test_agent_' . bin2hex(random_bytes(24));
             Database::execute(
-                "INSERT INTO `api_keys` (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `is_active`)
-                 VALUES ('test-agent-key-001', 'test_agent_key', ?, ?, ?, 'agent', 1)",
+                "INSERT INTO `api_keys` (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `tenant_id`, `is_active`)
+                 VALUES ('test-agent-key-001', 'test_agent_key', ?, ?, ?, 'agent', ?, 1)",
                 [
                     hash('sha256', self::$validKey),
                     substr(self::$validKey, 0, 8),
@@ -72,24 +77,22 @@ final class AgentApiTest extends TestCase
                         'customers:read', 'customers:write',
                         'settings:read', 'reports:read',
                     ]),
+                    self::$tenantId,
                 ]
             );
 
             // Create viewer-role test key (read-only, but NO tenants:read to test scope denial)
             self::$viewerKey = 'vb_test_viewer_' . bin2hex(random_bytes(24));
             Database::execute(
-                "INSERT INTO `api_keys` (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `is_active`)
-                 VALUES ('test-viewer-key-001', 'test_viewer_key', ?, ?, ?, 'viewer', 1)",
+                "INSERT INTO `api_keys` (`id`, `name`, `key_hash`, `key_prefix`, `scopes`, `role`, `tenant_id`, `is_active`)
+                 VALUES ('test-viewer-key-001', 'test_viewer_key', ?, ?, ?, 'viewer', ?, 1)",
                 [
                     hash('sha256', self::$viewerKey),
                     substr(self::$viewerKey, 0, 8),
                     json_encode(['bookings:read', 'services:read']),  // Intentionally missing tenants:read
+                    self::$tenantId,
                 ]
             );
-
-            // Get a tenant ID for testing
-            $tenants = Database::query("SELECT `id` FROM `tenants` LIMIT 1");
-            self::$tenantId = $tenants[0]['id'] ?? '';
 
             // Clean rate limits for test keys
             Database::execute("DELETE FROM `rate_limits` WHERE `key` LIKE 'api:%'");

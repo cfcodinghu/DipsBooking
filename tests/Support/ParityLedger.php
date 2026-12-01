@@ -14,11 +14,29 @@ final class ParityLedger
     /** Legacy v1, OAuth, discovery metadata and cron are protocol plumbing, not product actions. */
     private const PROTOCOL_PREFIXES = ['/api/agent/v1/', '/oauth/', '/.well-known/', '/cron/'];
 
+    /** Every route an installation can expose, including the opt-in legacy v1 API. */
     public static function routes(): array
     {
-        $router=new Router();
-        (require dirname(__DIR__,2).'/app/routes.php')($router);
-        return (new \ReflectionProperty(Router::class,'routes'))->getValue($router);
+        return self::registeredRoutes(['AGENT_API_V1_ENABLED' => 'true']);
+    }
+
+    /** Routes registered under the given environment overrides (restored afterwards). */
+    public static function registeredRoutes(array $environment = []): array
+    {
+        $saved=[];
+        foreach($environment as $key=>$value) {
+            $saved[$key]=$_ENV[$key]??null;
+            if($value===null) { unset($_ENV[$key]); } else { $_ENV[$key]=$value; }
+        }
+        try {
+            $router=new Router();
+            (require dirname(__DIR__,2).'/app/routes.php')($router);
+            return (new \ReflectionProperty(Router::class,'routes'))->getValue($router);
+        } finally {
+            foreach($saved as $key=>$value) {
+                if($value===null) { unset($_ENV[$key]); } else { $_ENV[$key]=$value; }
+            }
+        }
     }
     public static function humanRoutes(array $routes): array
     {

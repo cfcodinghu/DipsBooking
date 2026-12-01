@@ -222,6 +222,8 @@ try {
             'MAIL_TRANSPORT' => 'log', 'MAIL_HOST' => '', 'MAIL_PORT' => '1',
             'MAIL_USERNAME' => '', 'MAIL_PASSWORD' => '', 'MAIL_ENCRYPTION' => '',
             'MAIL_FROM_ADDRESS' => 'test@example.test', 'MAIL_FROM_NAME' => 'VoxelBooking Tests',
+            // Legacy v1 is off by default (docs/DECISIONS.md, D1); the suite exercises it switched on.
+            'AGENT_API_V1_ENABLED' => 'true',
         ],
     ];
     file_put_contents($runRoot . '/manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");

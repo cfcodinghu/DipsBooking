@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controllers\AgentApi;
 
+use App\Agent\ActorContext;
+use App\Agent\OperationException;
 use App\Engine\AgentAuth;
 use App\Engine\Database;
 use App\Engine\Request;
@@ -15,6 +17,7 @@ use App\Engine\Response;
  * All endpoints require Bearer token auth (enforced by AgentAuthMiddleware).
  * Data minimization: internal_notes and sensitive fields are excluded.
  * consent_given_at is returned as boolean `has_consent`.
+ * A key reads only the business it is bound to (docs/DECISIONS.md, D1).
  */
 final class ResourceController
 {
@@ -28,11 +31,14 @@ final class ResourceController
             return $this->scopeError('tenants:read');
         }
 
-        $tenants = Database::query(
+        $bound = $this->actor($request)->businessIds;
+        $tenants = $bound === [] ? [] : Database::query(
             'SELECT `id`, `name`, `slug`, `status`, `timezone`, `locale`, `currency`, `booking_pattern`, `created_at`
              FROM `tenants`
+             WHERE `id` = ?
              ORDER BY `name` ASC, `id` ASC
-             LIMIT 100'
+             LIMIT 100',
+            [$bound[0]]
         );
 
         return Response::json(['data' => $tenants]);
@@ -52,6 +58,10 @@ final class ResourceController
         $tenantId = $request->query('tenant_id');
         if (empty($tenantId)) {
             return Response::json(['error' => 'validation', 'message' => 'tenant_id is required'], 422);
+        }
+        $tenantId = $this->boundBusiness($request, $tenantId);
+        if ($tenantId === null) {
+            return Response::json(['error' => 'not_found', 'message' => 'Business not found.'], 404);
         }
 
         $status = $request->query('status');
@@ -123,6 +133,10 @@ final class ResourceController
         if (empty($tenantId)) {
             return Response::json(['error' => 'validation', 'message' => 'tenant_id is required'], 422);
         }
+        $tenantId = $this->boundBusiness($request, $tenantId);
+        if ($tenantId === null) {
+            return Response::json(['error' => 'not_found', 'message' => 'Business not found.'], 404);
+        }
 
         $services = Database::query(
             'SELECT `id`, `name`, `description`, `duration_minutes`, `price`, `color`, `sort_order`, `is_active`
@@ -159,6 +173,10 @@ final class ResourceController
         if (empty($tenantId)) {
             return Response::json(['error' => 'validation', 'message' => 'tenant_id is required'], 422);
         }
+        $tenantId = $this->boundBusiness($request, $tenantId);
+        if ($tenantId === null) {
+            return Response::json(['error' => 'not_found', 'message' => 'Business not found.'], 404);
+        }
 
         $availability = Database::query(
             'SELECT `staff_id`, `day_of_week`, `start_time`, `end_time`, `is_available`
@@ -177,6 +195,30 @@ final class ResourceController
     }
 
     // ── Helpers ──
+
+    /** The key's server-resolved authority: only the business it is bound to, none when unbound. */
+    private function actor(Request $request): ActorContext
+    {
+        $key = $request->getAttribute('api_key') ?? [];
+        $tenantId = $key['tenant_id'] ?? null;
+        return new ActorContext(
+            'api_key',
+            (string) ($key['id'] ?? ''),
+            'legacy_v1_key',
+            is_string($tenantId) && $tenantId !== '' ? [$tenantId] : [],
+            $request->getAttribute('api_scopes') ?? []
+        );
+    }
+
+    /** The requested business if the key may read it, through the shared ActorContext::business() gate. */
+    private function boundBusiness(Request $request, string $requested): ?string
+    {
+        try {
+            return $this->actor($request)->business($requested);
+        } catch (OperationException) {
+            return null;
+        }
+    }
 
     private function hasScope(Request $request, string $scope): bool
     {
