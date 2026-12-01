@@ -12,7 +12,7 @@
  */
 $tenant          = $tenant ?? [];
 $tenantId        = $tenantId ?? '';
-$localeOptions   = $localeOptions ?? ['en' => 'English'];
+$localeOptions   = $localeOptions ?? \App\Engine\Locale::localeOptions();
 $timezones       = $timezones ?? get_supported_timezones();
 $currencyOptions = $currencyOptions ?? get_supported_currencies();
 
@@ -181,7 +181,7 @@ include __DIR__ . '/../../partials/page-header.php';
                     <label class="vb-label" for="ts-locale"><?= __('admin.tenant_settings.field_locale') ?></label>
                     <select class="vb-input" id="ts-locale" name="locale">
                         <?php
-                        $currentLocale = old('locale', $tenant['locale'] ?? 'en');
+                        $currentLocale = old('locale', $tenant['locale'] ?? \App\Engine\Locale::baseLocale());
                         $effectiveOptions = $localeOptions;
                         if ($currentLocale !== '' && !isset($effectiveOptions[$currentLocale])) {
                             $effectiveOptions[$currentLocale] = $currentLocale;
@@ -237,6 +237,7 @@ include __DIR__ . '/../../partials/page-header.php';
                             'm/d/Y'  => '04/21/2026',
                             'd-m-Y'  => '21-04-2026',
                             'd.m.Y'  => '21.04.2026',
+                            'Y. m. d.' => '2026. 04. 21.',
                         ];
                         foreach ($dateFormats as $dv => $dl):
                         ?>

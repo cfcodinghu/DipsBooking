@@ -22,7 +22,7 @@ $activePage = 'tenants';
 
 $timezones = get_supported_timezones();
 $currencies = get_supported_currencies();
-$defaultTimezone = $defaultTimezone ?? 'UTC';
+$defaultTimezone = $defaultTimezone ?? \App\Application\Business\BusinessService::DEFAULT_TIMEZONE;
 
 $patterns = [
     'timeslot' => [
@@ -163,7 +163,7 @@ include __DIR__ . '/../partials/page-header.php';
 
     <!-- ── Section 3: Regional ── -->
     <?php $selectedTz = old('timezone', $defaultTimezone); ?>
-    <?php $selectedCurrency = old('currency', $defaultCurrency ?? 'EUR'); ?>
+    <?php $selectedCurrency = old('currency', $defaultCurrency ?? \App\Application\Business\BusinessService::DEFAULT_CURRENCY); ?>
     <div class="vb-settings-section">
         <div class="vb-card">
             <div class="vb-card-header">

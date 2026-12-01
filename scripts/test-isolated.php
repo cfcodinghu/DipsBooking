@@ -218,6 +218,8 @@ try {
         'database' => ['DB_HOST' => '127.0.0.1', 'DB_PORT' => $dbPort, 'DB_DATABASE' => $database, 'DB_USERNAME' => 'vb_test', 'DB_PASSWORD' => $password],
         'environment' => [
             'APP_ENV' => 'test', 'APP_DEBUG' => 'true', 'APP_TIMEZONE' => 'UTC',
+            // The inherited suite asserts English output; hu-specific behaviour has its own tests.
+            'APP_FALLBACK_LOCALE' => 'en',
             'APP_TEST_URL' => $baseUrl, 'APP_URL' => $baseUrl, 'FORCE_HTTPS' => 'false',
             'MAIL_TRANSPORT' => 'log', 'MAIL_HOST' => '', 'MAIL_PORT' => '1',
             'MAIL_USERNAME' => '', 'MAIL_PASSWORD' => '', 'MAIL_ENCRYPTION' => '',

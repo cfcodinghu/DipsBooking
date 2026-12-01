@@ -203,7 +203,7 @@
     },
     "POST /install/step/4": {
       "handler": "App\\Controllers\\Install\\WizardController::stepFour",
-      "source_hash": "d6380dacf74503fb72d4299a5a467a75295a021fdab4e833fa94ea01ed83ceaa",
+      "source_hash": "71e2a4ccef3f546d5deb871da88f9a51117b3d926b745912c329dc4c488c8128",
       "disposition": "trusted_browser",
       "operations": [
         "system_handoff"
@@ -219,7 +219,7 @@
     },
     "POST /install/step/5": {
       "handler": "App\\Controllers\\Install\\WizardController::stepFive",
-      "source_hash": "15260dc7e924f8a78c602794046fb1e944395b5c0c90a494baac3a0f18a8ab50",
+      "source_hash": "1bc7cc30f42c7b996819652fa9ccee995023ac7982e359d741aa70d00b9aa045",
       "disposition": "trusted_browser",
       "operations": [
         "system_handoff"
@@ -3227,7 +3227,7 @@
       }
     },
     "business_general_get": {
-      "contract_hash": "65614dd8fe2820cdbfa9d24da66e35d09d853ee51b7d7475fd11ce5a843a9af0",
+      "contract_hash": "7b2b3b8c61cc8ee8f6afe665fcccf0657460daad26673aab214ef3768930a7dc",
       "tests": [
         "tests/Integration/AgentFoundationTest.php",
         "tests/Integration/SettingsIdentityOperationsTest.php",
@@ -3243,7 +3243,7 @@
       }
     },
     "business_general_update": {
-      "contract_hash": "aa44513381c8976936d1eea2a7cdd24158708a5863868d09b158c803967bd60d",
+      "contract_hash": "bb97d28ec109a3e81f945db49a4dc55b92f747a7e23b9957ca268b4c1a3461a1",
       "tests": [
         "tests/Integration/AgentFoundationTest.php",
         "tests/Integration/SettingsIdentityOperationsTest.php",

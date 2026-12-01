@@ -14,14 +14,32 @@ declare(strict_types=1);
  * without translations is still usable for admin formatting but will not
  * be negotiated for the customer-facing booking page.
  *
- * v1 ships with English only. All other locales are registered for
- * formatting rules and ready for translation files when the product
- * is fully frozen.
+ * DipsBooking ships Hungarian (hu, the default and fallback locale) and
+ * English. The other locales stay registered for formatting rules and are
+ * hidden from the language pickers until a lang/{locale}/ directory exists
+ * (Locale::localeOptions()).
  *
  * RTL support: locales with 'direction' => 'rtl' (e.g. Arabic) trigger
  * dir="rtl" on <html> and CSS logical properties handle the layout flip.
  */
 return [
+    'hu' => [
+        'name'                 => 'Hungarian',
+        'native_name'          => 'Magyar',
+        'direction'            => 'ltr',
+        'date_format'          => 'Y. m. d.',
+        'date_format_long'     => 'Y. F j.',
+        'time_format'          => 'H:i',
+        'datetime_format'      => 'Y. m. d. H:i',
+        'datetime_full_format' => 'Y. m. d. H:i:s',
+        'week_start'           => 1,
+        'decimal_sep'          => ',',
+        'thousands_sep'        => ' ',
+        'currency_position'    => 'after',
+        'currency_space'       => true,
+        'php_locale'           => 'hu_HU.UTF-8',
+        'intl_locale'          => 'hu-HU',
+    ],
     'en' => [
         'name'                 => 'English',
         'native_name'          => 'English',

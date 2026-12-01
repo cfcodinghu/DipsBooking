@@ -49,6 +49,7 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 
 - A `config/locales.php`-ban csak a `hu` és az `en` marad; a többi 11 fordítás nélküli locale kikerül.
 - A `hu` locale-t és a `lang/hu/` fájlokat a P4 hozza létre; addig a lista változatlan.
+- **Kiegészítés (2026-12-01, `feature/hu-locale`):** a fordítás nélküli locale-ok nem kerülnek ki a `config/locales.php`-ból, hanem rejtve maradnak: a nyelvválasztók (`Locale::localeOptions()`) csak a lefordított `hu`-t és `en`-t kínálják, egy már használt rejtett locale-t viszont megtartanak. A `hu` az alapértelmezett és fallback locale.
 
 ## D6 — Ágmodell
 
@@ -61,3 +62,14 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 
 - A szabályok a `CLAUDE.md` „Munkafolyamat és tesztelés” szakaszában vannak: helyben csak lint és PHPStan fut, a PHPUnit-ot a GitHub Actions CI futtatja (ez az egyetlen kapu, a „Tenant isolation (required)” job kötelező). Push csak `feature/*` ágra megy, a PR base-e a `develop`.
 - Indoklás: a gép 4 GB RAM-os, a teljes helyi PHPUnit-futás 15–60 percig tart, a CI viszont gyors és erős.
+
+## D8 — Gép által olvasott szöveg angolul, a felület magyarul
+
+- Az Agent API (v1 és v2), az MCP szerver és az OAuth protokoll-végpontjai (`/oauth/token`, `/oauth/register`, `/oauth/revoke`, `/.well-known/oauth-*`) minden szövege angol, az alkalmazás locale-jától függetlenül: műveletnevek és -leírások, az OpenAPI/MCP contract, a problem details címei és a JSON-hibaüzenetek.
+- A felhasználói felület (admin, foglalási oldal, OAuth hozzájárulási oldal, agent-review oldal, a Kapcsolatok képernyő) és az e-mailek a felhasználó, illetve a vállalkozás nyelvén (alapból `hu`) maradnak.
+- Megvalósítás: a globális `MachineLocaleMiddleware` ezeken az útvonalakon `Locale::useMachineLocale()`-lal az `en`-t kényszeríti (`Locale::MACHINE_LOCALE`). Az Outbox a kézbesítést `Locale::preserving()`-be csomagolja, így egy e-mail a vállalkozás nyelvén készül, de a nyelvváltás nem szivárog vissza a kérés válaszába.
+- A D8 bevezetése (`MachineLocaleMiddleware`, `Locale::preserving()`) egyetlen contract hash-t sem változtat: a hash nem tartalmazza a `title`/`description` szövegeket, és locale-független (ugyanaz `en` és `hu` alatt). Az `agent*.php` magyar fordításai csak a böngészős felületen jelennek meg.
+- **Kiegészítés (2026-12-01): a `business_general_get` és a `business_general_update` szerződése szándékosan változott, de nem a HUF/`Europe/Budapest` alapértékek miatt.** Ezek az alapértékek nem részei a szerződésnek (alkalmazásszintű létrehozási alapértékek). Az egyetlen eltérés a `develop`-hoz képest: a `date_format` enum új értéke, a `"Y. m. d."` (a magyar dátumírásmód, `SettingsFields`, commit `a2ddacb`). Ez a `get` eredménysémájában egy, az `update` bemeneti és eredménysémájában két helyen jelenik meg. Ez formátumtoken, nem fordított szöveg, ezért nem sérti a D8-at. A UI ugyanezt az értéket fogadja el (közös `SettingsFields`), így a paritás megmarad.
+  - Ellenőrzés: a két művelet sémáját a `develop`-on és a HEAD-en is, `en` és `hu` locale alatt kiírtuk. Az egyetlen eltérés a fenti enum-elem; a hash locale alatt nem változik; a címek és leírások angolul változatlanok.
+  - A hash újrarögzítésekor (`php scripts/check-agent-parity.php --reviewed-operation=…`) a következőknek kell egyezniük: a `develop` szerződése plusz kizárólag a `"Y. m. d."` enum-elem, a hash pedig `business_general_get` = `7b2b3b8c61cc8ee8f6afe665fcccf0657460daad26673aab214ef3768930a7dc`, `business_general_update` = `bb97d28ec109a3e81f945db49a4dc55b92f747a7e23b9957ca268b4c1a3461a1` (`develop`: `65614dd8…a9af0`, illetve `aa445133…bd60d`). Ha a hash ettől eltér, a szerződés másban is változott, és újra át kell nézni.
+  - A `feature/hu-locale` ág összesen 4 parity-hash-t változtat a `develop`-hoz képest: 2 contract hash-t (`business_general_get`, `business_general_update`, a `date_format` enum miatt) és 2 source hash-t (`POST /install/step/4`, `POST /install/step/5`, a telepítő `hu`-alapértékei, illetve a HUF-alapérték miatt; ezek csak böngészős lépések).

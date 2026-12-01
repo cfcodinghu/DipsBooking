@@ -30,7 +30,7 @@ app/
   Migrations/      NNN_leiras.php — mindegyik SQL utasítás-tömböt ad vissza
   Models/          Booking, Customer, Tenant (ORM nélkül)
 config/            locales.php (locale-regiszter), currencies.php
-lang/<locale>/     Fordítási fájlok (jelenleg csak lang/en/)
+lang/<locale>/     Fordítási fájlok (lang/hu/ és lang/en/)
 public/            Web root: index.php, assets/ (Vite kimenet), uploads/
 resources/         Tailwind és Alpine forrás (css/, js/admin, js/booking)
 templates/         PHP nézetek (admin/, booking/, auth/, install/, partials/)
@@ -116,12 +116,12 @@ Ez a szakasz felülírja a korábbi „Tesztelési szabály”-t (döntés: `doc
 
 ## Kötelező szabályok
 
-A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista, ágmodell, munkamód) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
+A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista, ágmodell, munkamód, gépi szövegek angolul — D8) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
 
 1. **Tenant-szűrés szerveroldalon.** Minden tenant-hez kötött lekérdezés a WHERE-ben `tenant_id`-re szűr, az *ellenőrzött* tenant azonosítóval. Tenant elérése mindig `App\Application\Shared\Access::tenant()` vagy `BusinessAccess::tenant()` útján (ezek ellenőrzik az aktor jogosultságát). Gyermek rekordot (booking, service, staff …) soha nem töltünk be csak `id` alapján — `id = ? AND tenant_id = ?`. A tenant-izoláció a meglévő `Access::tenant()` és `BusinessAccess::tenant()` rétegre épül: minden új útvonalnak ezt kell hívnia, mielőtt tenant-adathoz nyúl.
 2. **`tenant_id`-t sosem fogadunk a böngészőtől.** Űrlap- vagy JSON-mezőből érkező `tenant_id` nem kerülhet adatbázisba. Beszúráskor/módosításkor a `tenant_id` a szerver által feloldott tenant rekordból jön. *Megjegyzés:* a meglévő admin útvonalak (`/admin/tenants/{tenant_id}/…`) és az Agent API `business_id` mezője a tenantot csak *kiválasztják*; ezt az értéket kizárólag az `Access`/`BusinessAccess` jogosultság-ellenőrzés után szabad használni. Új kódban ezt a mintát ne bővítsük nyers request-értékkel.
 3. **Minden migráció visszagörgethető.** Új migráció a fel- és a visszalépést is tartalmazza (pl. `['up' => [...], 'down' => [...]]`), a `down` a `up` pontos inverze. *Jelenlegi állapot:* az upstream `Migrator` csak előre fut, a meglévő 33 migráció egyszerű SQL-tömb, `down` nélkül. A down-támogatás bevezetése (`Migrator` bővítése, visszafelé kompatibilisen a tömb-formátummal) külön, jóváhagyott feladat; addig új migrációhoz a down SQL-t is el kell készíteni és a PR-ban dokumentálni.
-4. **Minden UI szöveg nyelvi fájlból jön, `hu` az alapértelmezett.** Sablonban, controllerben, JS-ben nincs beégetett felhasználói szöveg: `__('fajl.kulcs')` / `Locale::plural()`, kulcsok a `lang/<locale>/*.php`-ban. Új kulcsot a `lang/hu/` és a `lang/en/` fájlokba is fel kell venni. *Jelenlegi állapot:* csak `lang/en/` létezik, a `hu` nincs a `config/locales.php`-ban, az alapértelmezett és fallback locale `en` (`Locale.php`, `APP_LOCALE`). A `hu` bevezetése külön feladat.
+4. **Minden UI szöveg nyelvi fájlból jön, `hu` az alapértelmezett.** Sablonban, controllerben, JS-ben nincs beégetett felhasználói szöveg: `__('fajl.kulcs')` / `Locale::plural()`, kulcsok a `lang/<locale>/*.php`-ban. Új kulcsot a `lang/hu/` és a `lang/en/` fájlokba is fel kell venni. *Jelenlegi állapot:* a `hu` az alapértelmezett és fallback locale (`Locale::DEFAULT_LOCALE`); a nyelvválasztó csak a lefordított nyelveket (`hu`, `en`) kínálja, a többi regisztrált locale rejtve marad. Az `APP_FALLBACK_LOCALE` csak a tesztkörnyezetben (`en`) írja felül. A kulcs-paritást a `HungarianLocaleTest` ellenőrzi; bizonytalan fordítások: `docs/I18N-NOTES.md`.
 5. **Időkezelés.** A VoxelBooking helyszíni falióra-idő modelljét megtartjuk (`VenueDateTime`), UTC-re nem váltunk. Új vállalkozások alapértelmezett időzónája `Europe/Budapest`.
 6. **AGPL-3.0.** A `LICENSE`, a README licenc-szakasza, a `composer.json`/`package.json` licenc mezői és minden meglévő szerzői jogi jelzés változatlanul marad. A módosított verzió forrását hálózati felhasználók számára elérhetővé kell tenni (AGPL §13). Új fájlok is AGPL-3.0-only alatt kerülnek a projektbe.
 7. **Üzleti logika változtatása csak kifejezett kérésre**, tesztekkel együtt.

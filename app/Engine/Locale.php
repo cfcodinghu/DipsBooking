@@ -12,21 +12,26 @@ namespace App\Engine;
  * Supports 12 locales: en, nl, de, es, fr, id, it, ja, pt, pl, tr, ar.
  * Arabic (ar) is RTL — direction() returns 'rtl', templates emit dir="rtl".
  *
- * v1 ships with English translations only. All 12 locales have complete
- * formatting rules in the registry (config/locales.php). Setting a tenant
- * locale to any registered locale activates direction and formatting
- * immediately; untranslated UI strings fall back to English.
+ * Translations ship for Hungarian (hu, the default and fallback locale)
+ * and English. All registered locales have complete formatting rules in the
+ * registry (config/locales.php). Setting a tenant locale to any registered
+ * locale activates direction and formatting immediately; untranslated UI
+ * strings fall back to the base locale.
+ *
+ * The base (default + fallback) locale is DEFAULT_LOCALE. APP_FALLBACK_LOCALE
+ * may name another registered locale; the isolated test runner sets it to
+ * 'en' because the inherited upstream suite asserts English output.
  *
  * Resolution order (booking + privacy pages — resolveForBooking()):
  *   1. Tenant locale_override (explicit lock, if set)
  *   2. Browser Accept-Language (only if translations exist for that locale)
  *   3. Tenant default locale (always honored for direction + formatting)
- *   4. Fallback: 'en'
+ *   4. Fallback: the base locale ('hu')
  *
  * Resolution order (admin panel — resolveForAdmin()):
  *   1. Tenant locale (in tenant context)
  *   2. APP_LOCALE env var (operator-level pages)
- *   3. Fallback: 'en'
+ *   3. Fallback: the base locale ('hu')
  *
  * Emails inherit the request-scoped locale at send time. All email
  * renderers inject lang and dir attributes based on the active locale.
@@ -37,8 +42,20 @@ namespace App\Engine;
  */
 final class Locale
 {
-    private static string $locale = 'en';
-    private static string $fallback = 'en';
+    /** The base locale: default for new requests and fallback for missing strings. */
+    public const DEFAULT_LOCALE = 'hu';
+
+    /** Locale of machine-read text: Agent API, MCP and OAuth protocol responses (D8). */
+    public const MACHINE_LOCALE = 'en';
+
+    /**
+     * Currencies displayed without minor units. HUF fillér coins were
+     * withdrawn in 1999, so prices show whole forints.
+     */
+    private const ZERO_DECIMAL_CURRENCIES = ['HUF'];
+
+    private static string $locale = self::DEFAULT_LOCALE;
+    private static string $fallback = self::DEFAULT_LOCALE;
     private static array $registry = [];
     private static array $translations = [];
     private static string $basePath = '';
@@ -84,6 +101,66 @@ final class Locale
         if (is_file($registryPath)) {
             self::$registry = require $registryPath;
         }
+
+        $base = (string) ($_ENV['APP_FALLBACK_LOCALE'] ?? $_SERVER['APP_FALLBACK_LOCALE'] ?? '');
+        if ($base === '' || !isset(self::$registry[$base])) {
+            $base = self::DEFAULT_LOCALE;
+        }
+        self::$fallback = $base;
+        self::$locale = $base;
+    }
+
+    /**
+     * The base locale: the default for new requests, new businesses and the
+     * installer, and the fallback for strings a locale does not translate.
+     */
+    public static function baseLocale(): string
+    {
+        return self::$fallback;
+    }
+
+    /**
+     * Switch the request to the machine locale (D8).
+     *
+     * Agent API, MCP and OAuth protocol responses are read by programs and
+     * AI clients, so their text stays English whatever the installation's
+     * locale is. Formatting overrides of a previous tenant are dropped too.
+     */
+    public static function useMachineLocale(): void
+    {
+        self::$tenantOverrides = [];
+        self::setLocale(self::MACHINE_LOCALE);
+    }
+
+    /**
+     * Run $work and restore the active locale and tenant formatting afterwards.
+     *
+     * Outbox deliveries render each email in its tenant's locale; wrapping them
+     * keeps that switch from leaking into the rest of the request (for example
+     * an English Agent API response, or an admin page in another language).
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    public static function preserving(callable $work): mixed
+    {
+        $locale = self::$locale;
+        $overrides = self::$tenantOverrides;
+        try {
+            return $work();
+        } finally {
+            self::$locale = $locale;
+            self::$tenantOverrides = $overrides;
+        }
+    }
+
+    /**
+     * Number of decimals a currency is displayed with.
+     */
+    public static function currencyDecimals(string $currencyCode): int
+    {
+        return in_array(strtoupper($currencyCode), self::ZERO_DECIMAL_CURRENCIES, true) ? 0 : 2;
     }
 
     /**
@@ -212,34 +289,38 @@ final class Locale
     /**
      * Get locale options for admin select fields.
      *
-     * Returns all registered locales from config/locales.php. A locale
-     * does not need a lang/ translation directory to be selectable —
-     * formatting rules (date, time, currency, direction) work from the
-     * registry alone, and untranslated UI strings gracefully fall back
-     * to the English base.
+     * Only locales with a lang/{locale}/ directory are offered, so a picker
+     * never produces mixed-language pages. Registered locales without
+     * translations stay in config/locales.php (formatting rules, existing
+     * tenants) but are hidden here, except $current: editing a record that
+     * already uses a hidden locale must not silently change it.
      *
      * @return array<string, string> Locale code => display label
      */
-    public static function localeOptions(): array
+    public static function localeOptions(?string $current = null): array
     {
         $options = [];
 
         foreach (self::$registry as $code => $meta) {
+            if ($code !== $current && !self::hasTranslations($code)) {
+                continue;
+            }
             $name = $meta['name'] ?? $code;
             $native = $meta['native_name'] ?? $name;
             $label = $name === $native ? $name : "{$name} ({$native})";
             $options[$code] = $label;
         }
 
-        // Sort alphabetically by label, but keep 'en' first
+        // Sort alphabetically by label, but keep the base locale first
         uasort($options, fn(string $a, string $b) => strcasecmp($a, $b));
-        if (isset($options['en'])) {
-            $en = $options['en'];
-            unset($options['en']);
-            $options = ['en' => $en] + $options;
+        $base = self::$fallback;
+        if (isset($options[$base])) {
+            $first = $options[$base];
+            unset($options[$base]);
+            $options = [$base => $first] + $options;
         }
 
-        return $options ?: ['en' => 'English (English)'];
+        return $options ?: ['hu' => 'Hungarian (Magyar)'];
     }
 
     /**
@@ -421,7 +502,7 @@ final class Locale
     {
         $config = self::getConfig();
         $symbol = self::currencySymbol($currencyCode);
-        $formatted = self::number($value, 2);
+        $formatted = self::number($value, self::currencyDecimals($currencyCode));
 
         $space = ($config['currency_space'] ?? false) ? ' ' : '';
 
@@ -650,7 +731,7 @@ final class Locale
      *   1. Tenant locale_override (explicit lock from operator settings)
      *   2. Browser Accept-Language (best supported match)
      *   3. Tenant default locale
-     *   4. Fallback: 'en'
+     *   4. Fallback: the base locale
      *
      * @param array  $tenant          Tenant row (must contain 'locale', may contain 'locale_override')
      * @param string|null $acceptLang Accept-Language header value
@@ -676,7 +757,7 @@ final class Locale
         // 2. Browser preference (only if translations exist)
         if ($acceptLang !== null && $acceptLang !== '') {
             $negotiated = self::negotiateFromHeader($acceptLang);
-            if ($negotiated !== self::$fallback || str_starts_with(strtolower($acceptLang), 'en')) {
+            if ($negotiated !== self::$fallback || str_starts_with(strtolower($acceptLang), self::$fallback)) {
                 self::setLocale($negotiated);
                 return self::$locale;
             }
@@ -768,7 +849,7 @@ final class Locale
     /**
      * Get all translations for a domain, for injection into JS.
      *
-     * Merges fallback (en) with the active locale so keys missing from
+     * Merges the fallback (base) locale with the active locale so keys missing from
      * a partial translation file still resolve to English.
      *
      * @return array<string, string>
@@ -847,6 +928,7 @@ final class Locale
             'currency_position'=> $config['currency_position'] ?? 'before',
             'currency_space'   => $config['currency_space'] ?? false,
             'currency_symbol'  => self::currencySymbol($currencyCode),
+            'currency_decimals'=> self::currencyDecimals($currencyCode),
         ];
     }
 
@@ -960,7 +1042,8 @@ final class Locale
      */
     public static function reset(): void
     {
-        self::$locale = 'en';
+        self::$locale = self::DEFAULT_LOCALE;
+        self::$fallback = self::DEFAULT_LOCALE;
         self::$registry = [];
         self::$translations = [];
         self::$basePath = '';

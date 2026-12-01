@@ -26,6 +26,7 @@ return function (Router $router): void {
     // ── Global middleware (all routes) ──
     $router->group([
         SecurityMiddleware::class,
+        \App\Middleware\MachineLocaleMiddleware::class,
         \App\Middleware\AgentCorsMiddleware::class,
         InstalledMiddleware::class,
         DemoMiddleware::class,

@@ -1807,10 +1807,12 @@ Alpine.data('bookingWizard', () => enhanceBookingWizard({
 
         if (decSep !== undefined) {
             // Manual formatting using resolved separators
-            const fixed = Math.abs(num).toFixed(2);
+            // Zero-decimal currencies (HUF) come with currency_decimals = 0.
+            const decimals = Number.isInteger(fmt.currency_decimals) ? fmt.currency_decimals : 2;
+            const fixed = Math.abs(num).toFixed(decimals);
             const [intPart, decPart] = fixed.split('.');
             const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\x00');
-            const formatted = (num < 0 ? '-' : '') + grouped.replace(/\x00/g, thousSep || '') + decSep + decPart;
+            const formatted = (num < 0 ? '-' : '') + grouped.replace(/\x00/g, thousSep || '') + (decPart ? decSep + decPart : '');
 
             // Symbol from PHP currency registry (config/currencies.php)
             const symbol = fmt.currency_symbol || currency;

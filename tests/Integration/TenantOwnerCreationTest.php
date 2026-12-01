@@ -379,8 +379,8 @@ final class TenantOwnerCreationTest extends TestCase
         foreach ($rows as $row) {
             $operatorDefaults[$row['key']] = $row['value'];
         }
-        $expectedLocale = $operatorDefaults['default_locale'] ?? 'en';
-        $expectedCurrency = $operatorDefaults['default_currency'] ?? 'EUR';
+        $expectedLocale = $operatorDefaults['default_locale'] ?? \App\Engine\Locale::baseLocale();
+        $expectedCurrency = $operatorDefaults['default_currency'] ?? \App\Application\Business\BusinessService::DEFAULT_CURRENCY;
 
         $slug = 'test-inherit-' . substr(bin2hex(random_bytes(4)), 0, 8);
         $res = $this->postForm('/admin/tenants/create', [
@@ -426,7 +426,7 @@ final class TenantOwnerCreationTest extends TestCase
         $rows = Database::query(
             "SELECT `value` FROM `settings` WHERE `key` = 'default_locale'"
         );
-        $expectedLocale = $rows[0]['value'] ?? 'en';
+        $expectedLocale = $rows[0]['value'] ?? \App\Engine\Locale::baseLocale();
 
         $slug = 'test-tamper-' . substr(bin2hex(random_bytes(4)), 0, 8);
         $res = $this->postForm('/admin/tenants/create', [
@@ -494,9 +494,9 @@ final class TenantOwnerCreationTest extends TestCase
         $this->cleanupIds[] = ['tenants', $tenant['id']];
 
         // All 7 regional fields must be non-null and match operator defaults
-        $expectedTz = $settings['timezone'] ?? $settings['default_timezone'] ?? 'UTC';
-        $expectedLocale = $settings['default_locale'] ?? 'en';
-        $expectedCurrency = $settings['default_currency'] ?? 'EUR';
+        $expectedTz = $settings['timezone'] ?? $settings['default_timezone'] ?? \App\Application\Business\BusinessService::DEFAULT_TIMEZONE;
+        $expectedLocale = $settings['default_locale'] ?? \App\Engine\Locale::baseLocale();
+        $expectedCurrency = $settings['default_currency'] ?? \App\Application\Business\BusinessService::DEFAULT_CURRENCY;
         $expectedDateFormat = $settings['date_format'] ?? 'Y-m-d';
         $expectedNumberFormat = $settings['number_format'] ?? 'period';
         $expectedTimeFormat = $settings['time_format'] ?? '24h';
