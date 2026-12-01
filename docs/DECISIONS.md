@@ -20,6 +20,7 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
   - Tenant-kötés nélküli (régi, `tenant_id IS NULL`) kulcs semmilyen tenant adatát nem olvashatja (fail closed). A `/tenants` válasza ilyenkor üres lista.
   - A `/tenants` csak a kötött tenantot adja vissza.
 - Új v1 kulcsot továbbra sem ad ki az alkalmazás; az `AgentAuth::generateKey()` opcionális `tenantId` paramétert kapott.
+- **Kiegészítés (2026-12-01): a kulcs–tenant kötéshez nem építünk felületet.** A kötés csak SQL-lel (`UPDATE api_keys SET tenant_id = ? WHERE id = ?`) vagy az `AgentAuth::generateKey(..., tenantId: ...)` hívással történhet. Indoklás: a v1 legacy, alapból kikapcsolt (`AGENT_API_V1_ENABLED` hiányában vagy bármely `true`-tól eltérő értéknél a router nem is regisztrálja az útvonalait), az új integrációk az Agent API v2-t használják. Kötés nélküli kulcs bekapcsolt állapotban sem olvas semmit.
 - Az Agent API v2 és az MCP nem változott.
 
 ## D2 — Deaktivált vagy eltávolított felhasználó: kérésenkénti ellenőrzés
@@ -28,6 +29,7 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 - Ha nem: a session auth-kulcsai törlődnek, a válasz átirányítás a belépéshez (JSON kérésnél 401).
 - A session szerepköre (`auth_role`) ugyanebből az olvasásból frissül, így egy lefokozott tulajdonos a következő kérésnél már menedzserként látja a felületet.
 - Operátorokra nem vonatkozik (nincs `is_active` mezőjük).
+- **Kiegészítés (2026-12-01): a session-szerepkör minden kérésnél az adatbázisból frissül, és ez így marad.** Ez túlmegy az eredeti döntés szövegén (aktív-e, van-e tagsága). Indoklás: a `RevokedMemberSessionTest` a javítás előtti kódon kimutatta, hogy a menedzserré lefokozott tulajdonos a session lejártáig megnyitotta a tulajdonosi `/settings`, `/services` és `/staff` oldalakat, mert ezek a session-ben tárolt szerepkörből döntenek (`Auth::canManageTenant()`). A frissítés ugyanabból az olvasásból jön, amely a tagságot ellenőrzi, plusz lekérdezés nélkül.
 
 ## D3 — Foglalási minták keverése: nem MVP
 
