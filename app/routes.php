@@ -113,6 +113,10 @@ return function (Router $router): void {
         $router->post('/admin/login/verify-code', \App\Controllers\Auth\AuthController::class, 'verifyCode');
         $router->get('/admin/login/verify', \App\Controllers\Auth\AuthController::class, 'verifyMagicLink');
 
+        // ── Team invitation (single-use link → sign-in code) ──
+        $router->get('/admin/invitation', \App\Controllers\Auth\InvitationController::class, 'show');
+        $router->post('/admin/invitation', \App\Controllers\Auth\InvitationController::class, 'accept');
+
         // ── Password reset (serves both operators and business users) ──
         $router->get('/admin/forgot-password', \App\Controllers\Auth\AuthController::class, 'showForgotPassword');
         $router->post('/admin/forgot-password', \App\Controllers\Auth\AuthController::class, 'forgotPassword');

@@ -47,6 +47,7 @@ final class TeamService
             $tenant = BusinessAccess::tenant($actor, $input, true);
             $actor = BusinessAccess::actor($actor, 'team:manage', 'owner', true);
             $actor->business($tenant['id']);
+            $input['role'] = self::invitedRole($actor, $input);
             return self::persist($actor, $tenant['id'], $input, $browserPassword, $sendInvitation);
         });
     }
@@ -110,6 +111,21 @@ final class TeamService
         return self::project(self::row($businessId, $id));
     }
 
+    /**
+     * The role a new member gets. An operator chooses it; a business owner can
+     * only add managers, so a requested owner role from anyone else is refused
+     * rather than silently granted. The actor's role comes from the database
+     * (BusinessAccess::actor), never from the request.
+     */
+    private static function invitedRole(ActorContext $actor, array $input): string
+    {
+        $role = $input['role'] ?? 'manager';
+        if ($actor->role !== 'operator' && $role !== 'manager') {
+            throw new OperationException('forbidden', 403);
+        }
+        return is_string($role) ? $role : '';
+    }
+
     private static function validateInvite(array $input, ?string $browserPassword = null): array
     {
         $name = trim((string) ($input['name'] ?? ''));
@@ -141,6 +157,7 @@ final class TeamService
     {
         $actor = BusinessAccess::actor($actor, 'team:manage', 'owner', true);
         $tenant = BusinessAccess::tenant($actor, $input);
+        $input['role'] = self::invitedRole($actor, $input);
         [$name, $email, $role] = self::validateInvite($input);
 
         return [
@@ -226,11 +243,8 @@ final class TeamService
             return ['logged' => true];
         }
         // Mint only at delivery, so a delayed job never sends an already-expired link.
-        $issued = LoginToken::createMagicLink($row['email'], '127.0.0.1');
-        if (!$issued['success']) {
-            throw new \RuntimeException('invitation_retry');
-        }
-        $link = app_url('/admin/login/verify?token=' . rawurlencode($issued['token']));
+        // The link is single-use and only lets the invitee request a sign-in code.
+        $link = app_url('/admin/invitation?token=' . rawurlencode(LoginToken::createInvitation($row['email'])));
         $title = __('agent-business.invitation_subject', ['business' => $row['business_name']]);
         $html = '<h1>'
             . htmlspecialchars($title, ENT_QUOTES, 'UTF-8')
@@ -245,7 +259,11 @@ final class TeamService
             . '">'
             . htmlspecialchars(__('agent-business.invitation_action'), ENT_QUOTES, 'UTF-8')
             . '</a></p><p>'
-            . htmlspecialchars(__('auth.magic_link_email_expiry'), ENT_QUOTES, 'UTF-8')
+            . htmlspecialchars(
+                __('agent-business.invitation_expiry', ['hours' => LoginToken::INVITATION_EXPIRY_HOURS]),
+                ENT_QUOTES,
+                'UTF-8'
+            )
             . '</p>';
 
         return Mailer::send($row['email'], $title, $html, 'team_invitation', tenantId: $row['tenant_id']);

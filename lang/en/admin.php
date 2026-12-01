@@ -686,6 +686,7 @@ return [
         'invite_role_owner_desc'  => 'Full access including business settings',
         'invite_role_manager_title'=> 'Manager',
         'invite_role_manager_desc'=> 'Manage bookings and customers only',
+        'invite_role_manager_only'=> 'As an owner you can invite managers. A new owner is added by the operator.',
         'invite_password'         => 'Password',
         'invite_generate'         => 'Generate',
         'invite_toggle_visibility'=> 'Toggle visibility',

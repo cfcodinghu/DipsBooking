@@ -192,7 +192,7 @@ Generated from reviewed human-action decisions and the live operation registry b
 
 ## Human actions
 
-Product actions: 178 (139 operation, 3 presentation, 36 trusted browser). Protocol routes for legacy v1, OAuth, discovery and cron are counted separately: 12 (1 operation, 9 transport, 2 trusted browser).
+Product actions: 180 (139 operation, 3 presentation, 38 trusted browser). Protocol routes for legacy v1, OAuth, discovery and cron are counted separately: 12 (1 operation, 9 transport, 2 trusted browser).
 
 | Human action | Class | Handler | Decision | Operations | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -222,6 +222,8 @@ Product actions: 178 (139 operation, 3 presentation, 36 trusted browser). Protoc
 | `GET /admin/login/verify-code` | product | `App\Controllers\Auth\AuthController::showVerifyCode` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |
 | `POST /admin/login/verify-code` | product | `App\Controllers\Auth\AuthController::verifyCode` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |
 | `GET /admin/login/verify` | product | `App\Controllers\Auth\AuthController::verifyMagicLink` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |
+| `GET /admin/invitation` | product | `App\Controllers\Auth\InvitationController::show` | trusted_browser |  | Accepting an invitation proves control of the invited mailbox and starts a browser sign-in; it stays in the trusted human flow like the other sign-in steps. |
+| `POST /admin/invitation` | product | `App\Controllers\Auth\InvitationController::accept` | trusted_browser |  | Accepting an invitation proves control of the invited mailbox and starts a browser sign-in; it stays in the trusted human flow like the other sign-in steps. |
 | `GET /admin/forgot-password` | product | `App\Controllers\Auth\AuthController::showForgotPassword` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |
 | `POST /admin/forgot-password` | product | `App\Controllers\Auth\AuthController::forgotPassword` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |
 | `GET /admin/reset-password` | product | `App\Controllers\Auth\AuthController::showResetPassword` | trusted_browser |  | Passwords, mailbox verification and browser sessions stay in their trusted human flow. OAuth provides separate client delegation. |

@@ -47,6 +47,12 @@ return [
     'send_failed'         => 'A belépési e-mailt nem sikerült elküldeni. Próbálja újra, vagy lépjen be jelszóval.',
     'passwordless_unavailable' => 'A jelszó nélküli belépés nem érhető el, mert az e-mail-küldés nincs beállítva.',
 
+    // Team invitation
+    'invitation_heading'  => 'Meghívó elfogadása',
+    'invitation_sub'      => 'Meghívást kapott ide: :business. Belépési kódot küldünk erre a címre: :email',
+    'invitation_button'   => 'Belépési kód kérése',
+    'invitation_invalid'  => 'Ez a meghívó érvénytelen, lejárt vagy már felhasználták. Kérjen új meghívót attól, aki meghívta.',
+
     // OTP email
     'otp_email_subject'   => 'Belépési kódja -- :app_name',
     'otp_email_body'      => 'Belépési kódja:',

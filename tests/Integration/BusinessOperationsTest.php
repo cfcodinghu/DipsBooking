@@ -120,7 +120,9 @@ final class BusinessOperationsTest extends TestCase
         $user = Database::query('SELECT id,email FROM business_users WHERE tenant_id = ?',[$record['id']])[0];
         $result = TeamService::deliverInvitation(['business_id'=>$record['id'],'user_id'=>$user['id']]);
         self::assertTrue(($result['sent'] ?? false) || ($result['logged'] ?? false));
-        self::assertCount(1,Database::query("SELECT id FROM login_tokens WHERE email = ? AND type='magic_link'",[$user['email']]));
+        // The invitation is a single-use link to request a sign-in code, never a sign-in link itself.
+        self::assertCount(1,Database::query("SELECT id FROM login_tokens WHERE email = ? AND type='invitation' AND used_at IS NULL AND expires_at > NOW()",[$user['email']]));
+        self::assertSame([],Database::query("SELECT id FROM login_tokens WHERE email = ? AND type='magic_link'",[$user['email']]));
     }
 
     public function testTeamStateChangeUsesCurrentRoleEvenWithOldOwnerContext(): void

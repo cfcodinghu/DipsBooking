@@ -154,6 +154,78 @@ final class LoginToken
         ];
     }
 
+    // ── Team invitation ──
+
+    /** An invitation waits in a mailbox far longer than a sign-in link, but not indefinitely. */
+    public const INVITATION_EXPIRY_HOURS = 72;
+
+    /**
+     * Mint a single-use invitation token for a business member's email.
+     *
+     * The token does not sign anyone in: it only lets the invitee ask for a
+     * sign-in code, so whoever holds the link still has to read the mailbox.
+     * A new invitation replaces any earlier unused one for the same email.
+     */
+    public static function createInvitation(string $email): string
+    {
+        Database::execute(
+            "UPDATE `login_tokens` SET `used_at` = NOW()
+             WHERE `email` = ? AND `type` = 'invitation' AND `used_at` IS NULL",
+            [$email]
+        );
+
+        $rawToken = bin2hex(random_bytes(32));
+        Database::execute(
+            "INSERT INTO `login_tokens` (`id`, `email`, `type`, `token_hash`, `remember_me`, `expires_at`, `ip_address`)
+             VALUES (?, ?, 'invitation', ?, 0, DATE_ADD(NOW(), INTERVAL ? HOUR), NULL)",
+            [Ulid::generate(), $email, hash('sha256', $rawToken), self::INVITATION_EXPIRY_HOURS]
+        );
+
+        return $rawToken;
+    }
+
+    /** The invited email while the token is unused and unexpired; null otherwise. Does not consume it. */
+    public static function peekInvitation(string $tokenRaw): ?string
+    {
+        if (!self::wellFormed($tokenRaw)) {
+            return null;
+        }
+        $rows = Database::query(
+            "SELECT `email` FROM `login_tokens`
+             WHERE `type` = 'invitation' AND `token_hash` = ?
+               AND `expires_at` > NOW() AND `used_at` IS NULL
+             LIMIT 1",
+            [hash('sha256', $tokenRaw)]
+        );
+
+        return $rows[0]['email'] ?? null;
+    }
+
+    /**
+     * Use the invitation once. The conditional update is the single-use gate,
+     * so two concurrent requests with the same token cannot both succeed.
+     */
+    public static function consumeInvitation(string $tokenRaw): ?string
+    {
+        $email = self::peekInvitation($tokenRaw);
+        if ($email === null) {
+            return null;
+        }
+        $updated = Database::execute(
+            "UPDATE `login_tokens` SET `used_at` = NOW()
+             WHERE `type` = 'invitation' AND `token_hash` = ?
+               AND `expires_at` > NOW() AND `used_at` IS NULL",
+            [hash('sha256', $tokenRaw)]
+        );
+
+        return $updated === 1 ? $email : null;
+    }
+
+    private static function wellFormed(string $tokenRaw): bool
+    {
+        return (bool) preg_match('/\A[0-9a-f]{64}\z/D', $tokenRaw);
+    }
+
     // ── Password reset ──
 
     private const RESET_EXPIRY_MINUTES = 60;

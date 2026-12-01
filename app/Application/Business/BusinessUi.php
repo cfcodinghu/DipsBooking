@@ -122,8 +122,12 @@ final class BusinessUi
                     'business_id' => $business,
                     'name' => $request->string('name'),
                     'email' => $request->string('email'),
-                    'role' => $request->string('role')
                 ];
+                // Only an operator picks the role; for a business owner the server
+                // decides (manager), whatever the form posted. TeamService enforces it too.
+                if ($actor->role === 'operator') {
+                    $input['role'] = $request->string('role');
+                }
                 TeamService::invite(
                     $actor,
                     $input,
