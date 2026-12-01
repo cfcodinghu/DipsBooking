@@ -99,8 +99,8 @@ Minden tétel előfeltétele az A–E csoport „Igen” tételeinek teljesülé
 | G3 | Meghívó e-mail | Tulajdonosi meghívó kiküldve; a levél megérkezik (`spf/dkim/dmarc=pass`); a link a helyes domainre visz; elfogadás után a meghívott belép | Igen | RB „Egyedüli tulajdonos” B), 8 |
 | G4 | Foglalás | Foglalás a publikus oldalon; a visszaigazoló e-mail legfeljebb ~5 percen belül megérkezik (cron); a foglalás az adminban látszik | Igen | RB 9 |
 | G5 | Felfüggesztés és aktiválás (próba-vállalkozáson) | Felfüggesztés után `/book/<slug>` → **404**, a tag session-je megszűnik; aktiválás után minden újra működik | Igen | RB „Vállalkozás felfüggesztése” |
-| G6 | Mentés-visszaállítás | Az éles szerveren futtatott `backup.sh` archívuma a külső tárolóra kerül, és egy tiszta szerveren (E4) visszaállítható. Az éles adatbázisra **nem** állítunk vissza próbaként | Igen | RB 11 |
-| G7 | Próbaadatok takarítása | A próba-vállalkozás(ok) archiválva vagy eltávolítva, mielőtt az első ügyfél adatai bekerülnek | Igen — visszaállítási próba nélkül nincs érvényes mentés (döntés, 2026-12-01) | NyK 6 |
+| G6 | Mentés-visszaállítás | Az éles szerveren futtatott `backup.sh` archívuma a külső tárolóra kerül, és egy tiszta szerveren (E4) visszaállítható. Az éles adatbázisra **nem** állítunk vissza próbaként | Igen — visszaállítási próba nélkül nincs érvényes mentés | RB 11 |
+| G7 | Próbaadatok takarítása | A próba-vállalkozás(ok) archiválva vagy eltávolítva, mielőtt az első ügyfél adatai bekerülnek | Nyitott | NyK 6 |
 
 ---
 
@@ -108,12 +108,15 @@ Minden tétel előfeltétele az A–E csoport „Igen” tételeinek teljesülé
 
 A dokumentumokból nem eldönthető tételek. Lezárásuk után a fenti táblázat „Nyitott” értéke „Igen”-re vagy „Nem”-re változik. **Dönt:** *fejlesztő* (Claude Code / a fejlesztő), *üzemeltető* vagy *jogász*.
 
-1. **Blokkol-e az A12 (MySQL/PHP-FPM hangolás), az A13 (monitorozás) és az A14 (hozzáférések)?** A RUNBOOK a hangolást terheléses próbához köti; monitorozó eszköz és hozzáférési döntés nincs (RB NyK 4, 5, 7). A RUNBOOK többi nyitott kérdése (VPS és Ubuntu-verzió, levelező szolgáltató, külső tároló) az A1, D1 és E2 blokkoló tételek végrehajtásához kell. **Dönt:** üzemeltető.
+1. **A szerver nyitott tételei.** A RUNBOOK többi nyitott kérdése (VPS és Ubuntu-verzió, levelező szolgáltató, külső tároló) az A1, D1 és E2 blokkoló tételek végrehajtásához kell; az alábbi hármat viszont külön el kell dönteni.
+   1. **A12 — MySQL és PHP-FPM hangolása a 4 GB RAM-os szerverhez.** Tétel: az `innodb_buffer_pool_size` és a PHP-FPM `pm.max_children` értékét terheléses próba után kell beállítani (RB NyK 4); addig az alapértékek futnak. Kérdés: elindulhat-e az első ügyfél az alapértékekkel, és a terheléses próba csak utána készül el? **Dönt:** üzemeltető.
+   2. **A13 — Monitorozás és riasztás.** Tétel: uptime-figyelés, valamint riasztás, ha a cron (értesítések) vagy a napi mentés nem fut le, vagy fogy a lemezhely; eszköz még nincs kiválasztva (RB NyK 5). Kérdés: elindulhat-e az első ügyfél riasztás nélkül, ha addig az üzemeltető naponta kézzel ellenőrzi az Ütemező oldalt és a mentési naplót? **Dönt:** üzemeltető.
+   3. **A14 — Hozzáférés-kezelés.** Tétel: írásban rögzíteni, kinek van SSH- és operátori hozzáférése, és hol van a titok-mentés és a cron token (RB NyK 7). Kérdés: kell-e ez a névsor az első ügyfél előtt (pl. mert az adatfeldolgozói szerződés megköveteli), vagy pótolható utána? **Dönt:** üzemeltető; az adatfeldolgozói szerződés kapcsolatáról a jogász.
 2. **Felfüggesztés és sorban álló értesítések (RB NyK 6):** a felfüggesztés előtt sorba állított e-mailek és webhookok sorsa nem ellenőrzött. Kell-e vizsgálni az első ügyfél előtt, vagy elég, ha nem teszünk róla ígéretet? **Dönt:** üzemeltető; a vizsgálatot a fejlesztő végzi.
 3. **Mobil nyitott tételek (MOBILE-AUDIT):** a heti/havi naptárnézet 375 px-en olvashatatlan, több gomb 44 px alatt van. Blokkolja-e az első ügyfelet, ha a személyzet telefonról használja az admint? **Dönt:** üzemeltető; a javítást a fejlesztő végzi.
 4. **Jogi dokumentumok (F1–F3):** a blokkolás eldöntve (Igen). Nyitott: ki készíti el őket, és az alkalmazásban kell-e hozzájuk link (az fejlesztői feladat lenne, új fordítási kulcsokkal). **Dönt:** jogász (tartalom), üzemeltető (link).
 5. **Egészségügyi adat (F4):** a blokkolás eldöntve (Igen). Nyitott: az első ügyfél ágazata, és hogy a foglaláshoz kér-e be egészségügyi adatot; ha igen, mik a külön követelmények. **Dönt:** üzemeltető (ágazat), jogász (követelmények).
-6. **Próbaadatok (G7):** a blokkolás eldöntve (Igen). Nyitott: külön próba-vállalkozás készül-e, és a próbák után archiválni vagy törölni kell (a felfüggesztés adatot nem töröl, RB). **Dönt:** üzemeltető.
+6. **Próbaadatok (G7):** a próbákhoz külön próba-vállalkozás készül-e, és a próbák után archiválni vagy törölni kell (a felfüggesztés adatot nem töröl, RB)? Blokkolja-e az első ügyfelet, ha a próbaadatok az éles adatbázisban maradnak? **Dönt:** üzemeltető.
 7. **Bizonytalan magyar fordítások (I18N-NOTES):** az anyanyelvi átnézés (pl. „Az Ön asztalfoglalása” a capacity mintánál, „Ügyfél ekkortól”, a `validation.*` mondatok) és a márkanév („VoxelBooking” a belépő- és OAuth-oldalon) kérdése az első ügyfél előtt lezárandó-e? Ki nézi át? **Dönt:** üzemeltető.
 8. **Angol szövegek a felületen (I18N-NOTES 1, 3):** a foglalási oldal naptár-exportjának beégetett angol leírása és a 17 angol JSON-hibaüzenet. Blokkolja-e az indulást? **Dönt:** üzemeltető; a javítást a fejlesztő végzi.
 9. **KI-1 (flaky `RescheduleEndpointTest`):** a hipotézis szerint tesztadat-maradvány okozza, de ez nem bizonyított, így alkalmazáshiba sem zárható ki teljesen. Kell-e kivizsgálni az első ügyfél előtt? **Dönt:** fejlesztő.
