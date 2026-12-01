@@ -474,7 +474,8 @@ return [
 
     // ── Footer ──
     'footer' => [
-        'powered_by' => 'Powered by',
+        'powered_by'  => 'Powered by',
+        'source_code' => 'Source code',
     ],
 
     // ── Theme Toggle ──

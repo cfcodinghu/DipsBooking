@@ -9,6 +9,7 @@ return [
     // ── Navigation ──
     'nav' => [
         'dashboard'      => 'Dashboard',
+        'source_code'    => 'Source code',
         'bookings'       => 'Bookings',
         'all_bookings'   => 'All bookings',
         'applications'   => 'Applications',

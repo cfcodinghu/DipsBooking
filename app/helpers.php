@@ -279,6 +279,31 @@ function brand_url(): string
 }
 
 /**
+ * Public URL of this installation's corresponding source code (AGPL-3.0 §13).
+ *
+ * Read from the SOURCE_URL environment value only (no database query), so the
+ * admin layout and the public booking page can render it without extra I/O.
+ * A missing or non-HTTP(S) value falls back to the DipsBooking fork.
+ */
+function source_url(): string
+{
+    $default = 'https://github.com/cfcodinghu/DipsBooking';
+    $configured = trim(env('SOURCE_URL'));
+    if ($configured === '') {
+        return $default;
+    }
+
+    $scheme = strtolower((string) parse_url($configured, PHP_URL_SCHEME));
+    $host = parse_url($configured, PHP_URL_HOST);
+    if (!in_array($scheme, ['http', 'https'], true) || !is_string($host) || $host === ''
+        || preg_match('/[\x00-\x20\x7f]/', $configured) === 1) {
+        return $default;
+    }
+
+    return $configured;
+}
+
+/**
  * Resolve the display label for a booking based on its pattern.
  *
  * Returns the most specific name available: event_name for event bookings,

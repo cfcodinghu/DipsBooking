@@ -9,6 +9,7 @@ return [
     // ── Navigation ──
     'nav' => [
         'dashboard'      => 'Irányítópult',
+        'source_code'    => 'Forráskód',
         'bookings'       => 'Foglalások',
         'all_bookings'   => 'Összes foglalás',
         'applications'   => 'Jelentkezések',

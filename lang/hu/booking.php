@@ -474,7 +474,8 @@ return [
 
     // ── Footer ──
     'footer' => [
-        'powered_by' => 'Működteti:',
+        'powered_by'  => 'Működteti:',
+        'source_code' => 'Forráskód',
     ],
 
     // ── Theme Toggle ──

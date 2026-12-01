@@ -316,6 +316,7 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
 
         <div class="vb-sidebar-footer">
             <?= htmlspecialchars(app_name(), ENT_QUOTES, 'UTF-8') ?> v<?= htmlspecialchars($version, ENT_QUOTES, 'UTF-8') ?>
+            · <a class="vb-sidebar-footer-link" href="<?= e(source_url()) ?>" target="_blank" rel="noopener"><?= __('admin.nav.source_code') ?></a>
         </div>
     </aside>
 

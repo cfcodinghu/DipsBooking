@@ -1769,6 +1769,30 @@ body {
   color: var(--vb-text-secondary);
 }
 
+/* AGPL source link: own element, so it never counts as the "Powered by" footer. */
+.vb-book-source {
+  margin: 0;
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--vb-text-tertiary);
+}
+
+.vb-book-footer + .vb-book-source {
+  margin-block-start: -24px;
+  padding-block-start: 0;
+}
+
+.vb-book-source a {
+  color: var(--vb-text-tertiary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.vb-book-source a:hover {
+  color: var(--vb-text-secondary);
+}
+
 /* ── Theme Toggle ── */
 .vb-book-theme-toggle {
   position: fixed;
@@ -3334,7 +3358,7 @@ body {
 .vb-book-finder-results { display: flex; flex-direction: column; margin-top: 16px; }
 .vb-book-finder-results button { display: flex; justify-content: space-between; text-align: start; gap: 20px; padding: 16px 4px; min-height: 56px; border-bottom: 1px solid var(--vb-border); cursor: pointer; font-size: .8125rem; font-weight: 500; }
 .vb-book-finder-results button span:last-child { text-decoration: underline; text-underline-offset: 4px; color: var(--vb-text-secondary); }
-.vb-book-footer { max-width: 944px; width: 100%; margin-inline: auto; padding-inline: 32px; }
+.vb-book-footer, .vb-book-source { max-width: 944px; width: 100%; margin-inline: auto; padding-inline: 32px; }
 :where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--vb-focus); outline-offset: 4px; }
 :where(h2, h3)[tabindex="-1"]:focus { outline: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -3364,7 +3388,7 @@ body {
   .vb-book-service-card:has(.vb-book-resource-cover) .vb-book-service-price, .vb-book-service-card:has(.vb-book-service-cover) .vb-book-service-price { grid-column: 2; margin: 0; }
   .vb-book-load-error { flex-direction: column; align-items: flex-start; gap: 12px; }
   .vb-book-tz-bar { padding-inline: 20px; }
-  .vb-book-footer { padding-inline: 20px; }
+  .vb-book-footer, .vb-book-source { padding-inline: 20px; }
   .vb-book-finder-controls { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
