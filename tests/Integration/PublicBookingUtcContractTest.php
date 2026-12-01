@@ -8,6 +8,7 @@ use App\Engine\Database;
 use App\Engine\Ulid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\DstTransitions;
 
 /** Canonical public instants must survive the persisted naive DATETIME round trip. */
 final class PublicBookingUtcContractTest extends TestCase
@@ -35,14 +36,25 @@ final class PublicBookingUtcContractTest extends TestCase
 
     public static function bookingRanges(): array
     {
+        // All Amsterdam and New York cases sit on the next fall-back night;
+        // R is the start of its repeated hour (02:00 Amsterdam, 01:00 New York).
+        $amsterdam = DstTransitions::nextFallBack('Europe/Amsterdam');
+        $repeated = $amsterdam['repeated_start'];
+        $midnight = $amsterdam['date'] . ' 00:00:00';
+        $newYork = DstTransitions::nextFallBack('America/New_York')['repeated_start'];
+
         return [
-            'timeslot Amsterdam persisted end ambiguity' => ['timeslot', 'Europe/Amsterdam', '2026-10-25 01:30:00', '2026-10-25 02:30:00', 60],
+            // R-30 min (still summer time) to R+30 min (inside the repeated hour)
+            'timeslot Amsterdam persisted end ambiguity' => ['timeslot', 'Europe/Amsterdam', DstTransitions::wall($repeated, -30), DstTransitions::wall($repeated, 30), 60],
             'timeslot Sydney overlap' => ['timeslot', 'Australia/Sydney', '2027-04-04 02:30:00', '2027-04-04 03:00:00', 30],
-            'timeslot New York overlap' => ['timeslot', 'America/New_York', '2026-11-01 01:30:00', '2026-11-01 02:00:00', 30],
+            // Second half of the repeated hour
+            'timeslot New York overlap' => ['timeslot', 'America/New_York', DstTransitions::wall($newYork, 30), DstTransitions::wall($newYork, 60), 30],
             'normal timeslot' => ['timeslot', 'Europe/Amsterdam', '2026-12-12 10:30:00', '2026-12-12 11:00:00', 30],
-            'capacity overlap' => ['capacity', 'Europe/Amsterdam', '2026-10-25 02:30:00', '2026-10-25 03:00:00', 30],
-            'resource spans offset change' => ['resource', 'Europe/Amsterdam', '2026-10-24 00:00:00', '2026-10-26 00:00:00', 30],
-            'event overnight fall-back' => ['event', 'Europe/Amsterdam', '2026-10-24 23:30:00', '2026-10-25 02:30:00', 30],
+            'capacity overlap' => ['capacity', 'Europe/Amsterdam', DstTransitions::wall($repeated, 30), DstTransitions::wall($repeated, 60), 30],
+            // Check-in the day before, check-out the day after the change
+            'resource spans offset change' => ['resource', 'Europe/Amsterdam', DstTransitions::wall($midnight, -1440), DstTransitions::wall($midnight, 1440), 30],
+            // 23:30 on the eve to R+30 min
+            'event overnight fall-back' => ['event', 'Europe/Amsterdam', DstTransitions::wall($midnight, -30), DstTransitions::wall($repeated, 30), 30],
         ];
     }
 
@@ -120,7 +132,10 @@ final class PublicBookingUtcContractTest extends TestCase
     public function test_conflict_alternatives_keep_canonical_overlap_instants_through_recovery(): void
     {
         $timezone = 'Europe/Amsterdam';
-        $date = '2026-10-25';
+        $fallBack = DstTransitions::nextFallBack($timezone);
+        $date = $fallBack['date'];
+        $repeated = $fallBack['repeated_start'];
+        $dow = (int) (new \DateTimeImmutable($date))->format('N') - 1;
         $serviceId = Ulid::generate();
         Database::execute(
             "INSERT INTO tenants (id, slug, name, email, status, booking_pattern, timezone, requires_consent, min_advance_hours, max_advance_days)
@@ -128,9 +143,10 @@ final class PublicBookingUtcContractTest extends TestCase
             [$this->tenantId, $this->slug, $timezone]
         );
         Database::execute("INSERT INTO services (id, tenant_id, name, duration_minutes, is_active, requires_staff, is_virtual) VALUES (?, ?, 'Virtual Service', 30, 1, 0, 1)", [$serviceId, $this->tenantId]);
-        Database::execute("INSERT INTO availability (id, tenant_id, day_of_week, start_time, end_time) VALUES (?, ?, 6, '02:00', '04:30')", [Ulid::generate(), $this->tenantId]);
+        // From the start of the repeated hour until 2.5 hours later (02:00–04:30).
+        Database::execute("INSERT INTO availability (id, tenant_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?, ?)", [Ulid::generate(), $this->tenantId, $dow, substr($repeated, 11, 5), substr(DstTransitions::wall($repeated, 150), 11, 5)]);
         $path = '/api/' . $this->slug;
-        $payload = ['service_id' => $serviceId, 'start_datetime' => $date . 'T02:00:00', '__ts' => (time() - 10) * 1000,
+        $payload = ['service_id' => $serviceId, 'start_datetime' => str_replace(' ', 'T', $repeated), '__ts' => (time() - 10) * 1000,
             'customer' => ['name' => 'Recovery Customer', 'email' => 'recovery@example.test']];
         $this->request('POST', $path . '/bookings', $payload, 201);
 
@@ -138,7 +154,8 @@ final class PublicBookingUtcContractTest extends TestCase
         $this->assertSame('slot_unavailable', $conflict['error']);
         $this->assertCount(3, $conflict['alternatives'], 'Recovery retains the three-alternative limit');
         $available = $this->request('GET', $path . '/availability?date=' . $date . '&service_id=' . $serviceId)['slots'];
-        $this->assertSame('02:30', $conflict['alternatives'][0]['time']);
+        $secondHalf = DstTransitions::wall($repeated, 30);
+        $this->assertSame(substr($secondHalf, 11, 5), $conflict['alternatives'][0]['time']);
         foreach ($conflict['alternatives'] as $index => $alternative) {
             $this->assertArrayHasKey('start_utc', $alternative);
             $this->assertArrayHasKey('end_utc', $alternative);
@@ -147,7 +164,7 @@ final class PublicBookingUtcContractTest extends TestCase
             }
         }
         $alternative = $conflict['alternatives'][0];
-        $this->assertSame('2026-10-25T01:30:00Z', $alternative['start_utc'], 'PHP resolves this repeated Amsterdam hour to the later instant');
+        $this->assertSame(DstTransitions::utc($secondHalf, $fallBack['offset_after']), $alternative['start_utc'], 'PHP resolves this repeated Amsterdam hour to the later instant');
 
         $payload['start_datetime'] = $date . 'T' . $alternative['time'] . ':00';
         $recovered = $this->request('POST', $path . '/bookings', $payload, 201)['booking'];
