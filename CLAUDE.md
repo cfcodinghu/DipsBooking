@@ -92,6 +92,8 @@ A fejlesztőgép 4 GB RAM-os, a teljes PHPUnit-sor helyben túl lassú és memó
 - **A teljes PHPUnit-sort a GitHub Actions CI futtatja** minden PR-nél (`verify.yml`).
 - Helyben a teljes sort csak akkor futtasd, ha a felhasználó kifejezetten kéri.
 
+A tenant-izoláció (`--group tenant-isolation`) a CI-ban külön, kötelező job (`verify.yml` → „Tenant isolation (required)”): cross-tenant admin route-mátrix a route-listából generálva, visszavont tagság session-nel, Agent API v1 kulcs-kötés, a 043-as migráció upgrade-próbája. Új admin route-ot a `tests/Support/TenantIsolation.php` automatikusan felvesz; ismeretlen `{id}` szegmensnél, vagy ha egy új route csak a saját fiókra hat, a teszt bukik, amíg ott fel nem veszed.
+
 Részletek és parancsok: `docs/DEV-SETUP.md`. Ismert, nem javított tesztbukások: `docs/KNOWN-ISSUES.md`.
 
 A `tests/bootstrap.php` szándékosan nem tölti be a checkout `.env`-jét; a `vendor/bin/phpunit` közvetlen futtatása nem támogatott. A `demo-seed-mysql.php` táblákat dob el — normál adatbázison tilos futtatni. CI: `.github/workflows/ci.yml` (PHP lint, PHPStan) és `.github/workflows/verify.yml` (auditok, JS tesztek, PHPUnit PHP 8.3/MySQL 8.0 és PHP 8.5/MySQL 8.4) — mindkettő fut minden PR-nél.

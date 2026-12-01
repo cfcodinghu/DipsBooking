@@ -34,6 +34,7 @@ final class AuthMiddleware
     private const OPERATOR_ONLY_PREFIXES = [
         '/admin/settings',
         '/admin/deletion-queue',
+        '/admin/updates',
     ];
 
     public function handle(Request $request, callable $next): Response
