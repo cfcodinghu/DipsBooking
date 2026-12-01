@@ -9,6 +9,8 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 | D3 | 2026-12-01 | Foglalási minták keverése: nem MVP | 4. | dokumentált korlát |
 | D4 | 2026-12-01 | Munkatársi belépés: `staff` szerepkör a `business_users`-ben | 8. | P2.2 |
 | D5 | 2026-12-01 | Nyelvlista: csak `hu` és `en` | 5. | P4 |
+| D6 | 2026-12-01 | Ágmodell: `main` ← `develop` ← `feature/*`, upstream a `develop`-ba | — | `feature/lean-workflow` |
+| D7 | 2026-12-01 | Munkamód: helyben csak lint és PHPStan, a CI az egyetlen kapu | — | `feature/lean-workflow` |
 
 ---
 
@@ -47,3 +49,15 @@ A projekt kötelező érvényű döntései. Az indoklás és a háttér a `docs/
 
 - A `config/locales.php`-ban csak a `hu` és az `en` marad; a többi 11 fordítás nélküli locale kikerül.
 - A `hu` locale-t és a `lang/hu/` fájlokat a P4 hozza létre; addig a lista változatlan.
+
+## D6 — Ágmodell
+
+- A `main` a stabil ág. Csak a `develop`-ból kap változást, PR-ral. Az első ilyen PR, a #4 (`6c6ce80`) már bekerült.
+- A `develop` a munkaág. Minden `feature/*` ág ebből ered, és PR-ral ide megy vissza.
+- Az upstream (`NowSquare/VoxelBooking`) frissítéseit a `develop`-ba hozzuk (`git fetch upstream`, majd merge). Menete: `docs/UPSTREAM-SYNC.md`.
+- A `main` már nem az upstream tükre. A GitHub „Sync fork” gombját a `main`-en nem használjuk.
+
+## D7 — Munkamód
+
+- A szabályok a `CLAUDE.md` „Munkafolyamat és tesztelés” szakaszában vannak: helyben csak lint és PHPStan fut, a PHPUnit-ot a GitHub Actions CI futtatja (ez az egyetlen kapu, a „Tenant isolation (required)” job kötelező). Push csak `feature/*` ágra megy, a PR base-e a `develop`.
+- Indoklás: a gép 4 GB RAM-os, a teljes helyi PHPUnit-futás 15–60 percig tart, a CI viszont gyors és erős.
