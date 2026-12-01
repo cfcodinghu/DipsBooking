@@ -84,19 +84,24 @@ python3 scripts/audit-i18n.py --include-api         # minden UI szöveg fordít�
 python3 scripts/audit-css-tokens.py                 # csak kanonikus design tokenek a CSS-ben
 ```
 
-### Tesztelési szabály
-
-A fejlesztőgép 4 GB RAM-os, a teljes PHPUnit-sor helyben túl lassú és memóriaigényes.
-
-- **Helyben** csak célzott tesztek futnak: az érintett tesztosztályok (`--filter`) és a `tenant-isolation` csoport (`--group tenant-isolation`), valamint a lint és a PHPStan (`make lint`). Adatot érintő migrációnál ezek mellé a migráció célzott tesztje és a `--upgrade-check` is.
-- **A teljes PHPUnit-sort a GitHub Actions CI futtatja** minden PR-nél (`verify.yml`).
-- Helyben a teljes sort csak akkor futtasd, ha a felhasználó kifejezetten kéri.
+A fenti PHPUnit-parancsok helyben csak kifejezett kérésre futnak; a szabályt a „Munkafolyamat és tesztelés” szakasz adja meg.
 
 A tenant-izoláció (`--group tenant-isolation`) a CI-ban külön, kötelező job (`verify.yml` → „Tenant isolation (required)”): cross-tenant admin route-mátrix a route-listából generálva, visszavont tagság session-nel, Agent API v1 kulcs-kötés, a 043-as migráció upgrade-próbája. Új admin route-ot a `tests/Support/TenantIsolation.php` automatikusan felvesz; ismeretlen `{id}` szegmensnél, vagy ha egy új route csak a saját fiókra hat, a teszt bukik, amíg ott fel nem veszed.
 
 Részletek és parancsok: `docs/DEV-SETUP.md`. Ismert, nem javított tesztbukások: `docs/KNOWN-ISSUES.md`.
 
 A `tests/bootstrap.php` szándékosan nem tölti be a checkout `.env`-jét; a `vendor/bin/phpunit` közvetlen futtatása nem támogatott. A `demo-seed-mysql.php` táblákat dob el — normál adatbázison tilos futtatni. CI: `.github/workflows/ci.yml` (PHP lint, PHPStan) és `.github/workflows/verify.yml` (auditok, JS tesztek, PHPUnit PHP 8.3/MySQL 8.0 és PHP 8.5/MySQL 8.4) — mindkettő fut minden PR-nél.
+
+## Munkafolyamat és tesztelés
+
+Ez a szakasz felülírja a korábbi „Tesztelési szabály”-t (döntés: `docs/DECISIONS.md` D7). A fejlesztőgép 4 GB RAM-os.
+
+- **Helyben csak lint és PHPStan fut** (`make lint`). PHPUnit helyben nem fut (célzott teszt, `--group` vagy `--upgrade-check` sem), kivéve ha a felhasználó kifejezetten kéri.
+- **A teszteket a GitHub Actions CI futtatja, az az egyetlen kapu.** A „Tenant isolation (required)” job kötelező.
+- **Push csak `feature/*` ágra** engedélyezett, `develop`-ra és `main`-re soha.
+- **Minden feladat végén:** lint és PHPStan → commit → push a feature ágra → a PR-megnyitó link megadása (base repository: `cfcodinghu/DipsBooking`, base: `develop`, soha nem a `main`), pl. `https://github.com/cfcodinghu/DipsBooking/compare/develop...feature/<ag>?expand=1`.
+- **CI-hiba esetén** (a felhasználó a naplóval jelzi): elemezd a naplót, és a legkisebb változtatással javítsd, ne találgass. Ha a `disposable-database` job bukik, először *Re-run failed jobs* (KI-1, `docs/KNOWN-ISSUES.md`); csak ha másodszor is bukik, javítsd.
+- **A záró jelentés legfeljebb 10 sor:** mi változott, és mely fájlokat érdemes kézzel átnézni.
 
 ## Kódolási konvenciók
 
@@ -111,7 +116,7 @@ A `tests/bootstrap.php` szándékosan nem tölti be a checkout `.env`-jét; a `v
 
 ## Kötelező szabályok
 
-A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
+A meghozott projektdöntések (Agent API v1, session-érvényesség, minták keverése, munkatársi belépés, nyelvlista, ágmodell, munkamód) a **`docs/DECISIONS.md`**-ben vannak; ezek ugyanúgy kötelezők, mint az alábbi szabályok.
 
 1. **Tenant-szűrés szerveroldalon.** Minden tenant-hez kötött lekérdezés a WHERE-ben `tenant_id`-re szűr, az *ellenőrzött* tenant azonosítóval. Tenant elérése mindig `App\Application\Shared\Access::tenant()` vagy `BusinessAccess::tenant()` útján (ezek ellenőrzik az aktor jogosultságát). Gyermek rekordot (booking, service, staff …) soha nem töltünk be csak `id` alapján — `id = ? AND tenant_id = ?`. A tenant-izoláció a meglévő `Access::tenant()` és `BusinessAccess::tenant()` rétegre épül: minden új útvonalnak ezt kell hívnia, mielőtt tenant-adathoz nyúl.
 2. **`tenant_id`-t sosem fogadunk a böngészőtől.** Űrlap- vagy JSON-mezőből érkező `tenant_id` nem kerülhet adatbázisba. Beszúráskor/módosításkor a `tenant_id` a szerver által feloldott tenant rekordból jön. *Megjegyzés:* a meglévő admin útvonalak (`/admin/tenants/{tenant_id}/…`) és az Agent API `business_id` mezője a tenantot csak *kiválasztják*; ezt az értéket kizárólag az `Access`/`BusinessAccess` jogosultság-ellenőrzés után szabad használni. Új kódban ezt a mintát ne bővítsük nyers request-értékkel.
@@ -123,5 +128,5 @@ A meghozott projektdöntések (Agent API v1, session-érvényesség, minták kev
 
 ## Git munkafolyamat
 
-- `main` — kiadható állapot; `develop` — integrációs ág; `feature/<rovid-leiras>` — a `develop`-ból ágazik és oda megy vissza PR-ral.
-- Remote-ok: `origin` = `cfcodinghu/DipsBooking`, `upstream` = `NowSquare/VoxelBooking`. Upstream frissítés: `git fetch upstream` majd merge a `develop`-ba (a commitolt `vendor/`, `public/assets/` és `demo.db` ütközéseire figyelni).
+- `main` — stabil ág, csak a `develop`-ból kap PR-t; `develop` — munkaág; `feature/<rovid-leiras>` — a `develop`-ból ágazik és oda megy vissza PR-ral (D6).
+- Remote-ok: `origin` = `cfcodinghu/DipsBooking`, `upstream` = `NowSquare/VoxelBooking`. Upstream frissítés: `git fetch upstream` majd merge a `develop`-ba, lépésenként: `docs/UPSTREAM-SYNC.md`. A GitHub „Sync fork” gombját a `main`-en nem használjuk.
