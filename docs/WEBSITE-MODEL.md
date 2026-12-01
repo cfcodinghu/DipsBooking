@@ -1,6 +1,6 @@
 # Weboldal-modell — felmérés
 
-Állapot: felmérés, nincs megépítve. Alap: `develop` (648a33f), kódolvasás alapján; a leírt viselkedést böngészőben nem próbáltuk ki, ahol ez számít, jelölve van.
+Állapot: felmérés. Az (A) változat első sablonja (fodrászat, linkes foglalással, opcionális beágyazással) elkészült: `docs/WEBSITE-TEMPLATE.md`, `sites/fodrasz-template/`. A felmérés alapja: `develop` (648a33f), kódolvasás alapján; a leírt viselkedést böngészőben nem próbáltuk ki, ahol ez számít, jelölve van.
 
 **Üzleti modell.** Minden ügyfélvállalkozás kap egy saját bemutatkozó weboldalt, amelyen az időpontfoglalás a hangsúlyos elem; a foglalási motor a DipsBooking. A weboldal iparáganként egy sablonból készül, ügyfélenként a szöveg, a képek, a szolgáltatások és a színek cserélődnek.
 
