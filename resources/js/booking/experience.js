@@ -323,7 +323,7 @@ export function createBookingExperience({ config, fmt, t, refreshIcons }) {
             this._cancelReturnFocus = root.ownerDocument.activeElement;
             this.manageCancelModalOpen = true;
             this.$nextTick(() => {
-                this._cancelInert = Array.from(root.querySelectorAll('.vb-book-header, .vb-book-tz-bar, .vb-book-footer, .vb-book-theme-toggle, main > .vb-book-step'))
+                this._cancelInert = Array.from(root.querySelectorAll('.vb-book-header, .vb-book-tz-bar, .vb-book-footer, .vb-book-source, .vb-book-theme-toggle, main > .vb-book-step'))
                     .map(el => ({ el, inert: el.inert }));
                 this._cancelInert.forEach(({ el }) => { el.inert = true; });
                 root.querySelector('[data-cancel-keep]')?.focus();
