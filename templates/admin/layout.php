@@ -99,16 +99,39 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                 $sidebarTenant = null;
                 if ($inTenantContext) {
                     $sidebarTenant = ($tenant['id'] ?? null) === $sidebarTenantId ? $tenant : [];
-                    // Pages may load only a tenant's identity; navigation needs all three fields.
-                    if (!isset($sidebarTenant['name'], $sidebarTenant['slug'], $sidebarTenant['booking_pattern'])) {
+                    // Pages may load only a tenant's identity; navigation and the branded header need these fields.
+                    if (
+                        !isset($sidebarTenant['name'], $sidebarTenant['slug'], $sidebarTenant['booking_pattern'])
+                        || !array_key_exists('brand_color', $sidebarTenant)
+                        || !array_key_exists('logo_path', $sidebarTenant)
+                    ) {
                         $sidebarTenant = \App\Engine\Database::query(
-                            'SELECT `name`, `slug`, `booking_pattern` FROM `tenants` WHERE `id` = ? LIMIT 1',
+                            'SELECT `name`, `slug`, `booking_pattern`, `brand_color`, `logo_path` FROM `tenants` WHERE `id` = ? LIMIT 1',
                             [$sidebarTenantId]
                         )[0] ?? [];
                     }
                 }
                 $tenantPattern = $sidebarTenant['booking_pattern'] ?? null;
                 $isTimeslot = $tenantPattern === 'timeslot';
+
+                // Business branding in the admin header. The schema default colour
+                // (#2563EB) means "not customised" and keeps the stock look.
+                $sidebarBrandColor = $sidebarTenant['brand_color'] ?? null;
+                if (
+                    !is_string($sidebarBrandColor)
+                    || !preg_match('/\A#[0-9A-Fa-f]{6}\z/D', $sidebarBrandColor)
+                    || strcasecmp($sidebarBrandColor, '#2563EB') === 0
+                ) {
+                    $sidebarBrandColor = null;
+                }
+                // Only a stored, re-encoded raster logo path is rendered.
+                $sidebarLogo = $sidebarTenant['logo_path'] ?? null;
+                if (
+                    !is_string($sidebarLogo)
+                    || !preg_match('#\Auploads/[a-z0-9-]+/logo/[A-Za-z0-9]+\.(?:png|jpe?g|webp|gif)\z#D', $sidebarLogo)
+                ) {
+                    $sidebarLogo = null;
+                }
                 ?>
 
                 <?php if ($inTenantContext): ?>
@@ -119,7 +142,12 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                 </a>
                 <?php endif; ?>
 
-                <a class="vb-sidebar-context" href="/admin/tenants/<?= htmlspecialchars($sidebarTenantId, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($sidebarTenant['name'] ?? '', ENT_QUOTES, 'UTF-8') ?></a>
+                <a class="vb-sidebar-context<?= $sidebarBrandColor !== null ? ' vb-sidebar-context-branded' : '' ?>" href="/admin/tenants/<?= htmlspecialchars($sidebarTenantId, ENT_QUOTES, 'UTF-8') ?>"<?php if ($sidebarBrandColor !== null): ?> style="--tenant-brand: <?= e($sidebarBrandColor) ?>;"<?php endif; ?>>
+                    <?php if ($sidebarLogo !== null): ?>
+                    <img src="/<?= e($sidebarLogo) ?>" alt="" class="vb-sidebar-context-logo">
+                    <?php endif; ?>
+                    <?= htmlspecialchars($sidebarTenant['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                </a>
 
                 <!-- Overview -->
                 <a href="/admin/tenants/<?= htmlspecialchars($sidebarTenantId, ENT_QUOTES, 'UTF-8') ?>"
@@ -308,7 +336,7 @@ $operatorInitials = htmlspecialchars(mb_strtoupper(mb_substr($operatorName, 0, 1
                     <i data-lucide="menu"></i>
                 </button>
                 <?php if ($inTenantContext && $pageTitle !== ($sidebarTenant['name'] ?? '')): ?>
-                <a class="vb-topbar-context" href="/admin/tenants/<?= htmlspecialchars($sidebarTenantId, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($sidebarTenant['name'] ?? '', ENT_QUOTES, 'UTF-8') ?></a>
+                <a class="vb-topbar-context" href="/admin/tenants/<?= htmlspecialchars($sidebarTenantId, ENT_QUOTES, 'UTF-8') ?>"><?php if ($sidebarLogo !== null): ?><img src="/<?= e($sidebarLogo) ?>" alt="" class="vb-topbar-context-logo"><?php endif; ?><?= htmlspecialchars($sidebarTenant['name'] ?? '', ENT_QUOTES, 'UTF-8') ?></a>
                 <?php endif; ?>
                 <h1 class="vb-topbar-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
             </div>
