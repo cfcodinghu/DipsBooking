@@ -1,0 +1,271 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Agent/AuthorizationPolicy.php
+
+		-
+			message: '#^Comparison operation "\<\=" between int\<1, 65535\> and 65535 is always true\.$#'
+			identifier: smallerOrEqual.alwaysTrue
+			count: 1
+			path: app/Agent/CorsPolicy.php
+
+		-
+			message: '#^Method App\\Agent\\OAuth\\TokenRepository\:\:getNewRefreshToken\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Agent/OAuth/TokenRepository.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Agent/RateBudget.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Application/Availability/AvailabilityService.php
+
+		-
+			message: '#^Offset ''nights'' on array\{available\: bool, resource\: array\|null, nights\: int, pricing\: list\<array\{date\: string, price\: string\|null, label\: string\|null\}\>, total\: string\|null, error\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/Availability/AvailabilityService.php
+
+		-
+			message: '#^Variable \$parts might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: app/Application/Availability/AvailabilityService.php
+
+		-
+			message: '#^Anonymous function has an unused use \$actor\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Application/Business/ApplicationService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 3
+			path: app/Application/Catalog/CatalogFields.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Application/Catalog/CatalogUi.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>principalType" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/Integrations/WebhookService.php
+
+		-
+			message: '#^Offset ''anonymization'' on array\{anonymization\: array\<string, array\{processed\: int, skipped\: int, errors\: int\}\>, audit_cleanup\: int, email_cleanup\: int, rate_limit_cleanup\: int, errors\: array\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Offset ''errors'' on array\{anonymization\: array\<string, array\{processed\: int, skipped\: int, errors\: int\}\>, audit_cleanup\: int, email_cleanup\: int, rate_limit_cleanup\: int, errors\: array\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Offset ''errors'' on array\{processed\: int, skipped\: int, errors\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Offset ''processed'' on array\{processed\: int, skipped\: int, errors\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Offset ''skipped'' on array\{processed\: int, skipped\: int, errors\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>authMode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>principalId" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>principalType" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/System/JobCoordinator.php
+
+		-
+			message: '#^Method App\\Controllers\\Admin\\ApplicationsController\:\:findApplication\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Controllers/Admin/ApplicationsController.php
+
+		-
+			message: '#^Constant App\\Controllers\\Admin\\AvailabilityController\:\:DAY_KEYS is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Controllers/Admin/AvailabilityController.php
+
+		-
+			message: '#^Method App\\Controllers\\Admin\\BlockedDatesController\:\:isValidDate\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Controllers/Admin/BlockedDatesController.php
+
+		-
+			message: '#^Method App\\Controllers\\Admin\\BusinessUsersController\:\:loadUser\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Controllers/Admin/BusinessUsersController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Controllers/Admin/ConnectionsController.php
+
+		-
+			message: '#^Method App\\Controllers\\Admin\\TenantsController\:\:generateSlug\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Controllers/Admin/TenantsController.php
+
+		-
+			message: '#^Method App\\Controllers\\Admin\\TenantsController\:\:mapFieldErrors\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Controllers/Admin/TenantsController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Controllers/Admin/UpdateController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Controllers/Auth/AuthController.php
+
+		-
+			message: '#^Offset ''sent'' on array\{sent\: bool, error\: string\|null, log_id\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Controllers/Auth/AuthController.php
+
+		-
+			message: '#^Variable \$actor might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Controllers/Booking/BookingApiController.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Controllers/Booking/BookingPageController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Controllers/Booking/BookingPageController.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, array\<int, int\|string\|false\|null\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Controllers/Install/WizardController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Engine/BookingService.php
+
+		-
+			message: '#^Offset ''guest_count'' does not exist on array\{new_start_dt\: DateTimeImmutable, new_end_dt\: DateTimeImmutable, new_date\: string, check_in\: string, check_out\: string\}\|array\{new_start_dt\: DateTimeImmutable, new_end_dt\: DateTimeImmutable, new_date\: string, event_id\: string, spot_count\: int\}\|array\{new_start_dt\: DateTimeImmutable, new_end_dt\: DateTimeImmutable, new_date\: string, new_time\: string\}\|array\{new_start_dt\: DateTimeImmutable, new_end_dt\: DateTimeImmutable, new_date\: string, slot_id\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Engine/BookingService.php
+
+		-
+			message: '#^Static method App\\Engine\\BookingService\:\:scheduleReminderIfNeeded\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Engine/BookingService.php
+
+		-
+			message: '#^Access to constant ATTR_INIT_COMMAND on an unknown class Pdo\\Mysql\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Engine/Database.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Engine/GitUpdater.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Engine/Locale.php
+
+		-
+			message: '#^Method App\\Engine\\Mailer\:\:sendBookingConfirmation\(\) should return array\{sent\: bool, error\: string\|null, log_id\: string\} but returns array\{sent\: false, skipped\: true, error\: null, reason\: ''disabled_by_tenant''\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Engine/Mailer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed~\(0\|0\.0\|''''\|''0''\|array\{\}\|false\|null\) and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Engine/Mailer.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Engine/ResourceCalculator.php
+
+		-
+			message: '#^Method App\\Engine\\ResourceCalculator\:\:getAvailableDates\(\) should return array\{dates\: list\<string\>, year\: int, month\: int, check_in_days\: list\<int\>\|null, check_out_days\: list\<int\>\|null\} but returns array\{dates\: array\{\}, year\: int, month\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Engine/ResourceCalculator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Engine/Router.php
+
+		-
+			message: '#^Constant App\\Middleware\\AgentAuthMiddleware\:\:RATE_WINDOW is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Middleware/AgentAuthMiddleware.php

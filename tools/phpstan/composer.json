@@ -1,0 +1,13 @@
+{
+    "name": "dipsbooking/phpstan-tool",
+    "description": "PHPStan, installed apart from the application so the committed vendor/ stays unchanged.",
+    "type": "project",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "php": "^8.3",
+        "phpstan/phpstan": "2.1.17"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

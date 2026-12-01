@@ -1,0 +1,50 @@
+name: CI
+
+# PHP lint and PHPStan on every pull request (and on pushes to the long-lived
+# branches). The PHPUnit suite runs in verify.yml (job "disposable-database",
+# PHP 8.3/MySQL 8.0 and PHP 8.5/MySQL 8.4), which also triggers on every pull
+# request; it is not duplicated here.
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-lint:
+    name: PHP lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Syntax-check every PHP file
+        run: |
+          find app config lang public scripts templates tests demo-seed.php demo-seed-mysql.php -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l > "$RUNNER_TEMP/php-lint.log" 2>&1 \
+            || { grep -v '^No syntax errors' "$RUNNER_TEMP/php-lint.log"; exit 1; }
+          echo "No syntax errors in $(wc -l < "$RUNNER_TEMP/php-lint.log") files"
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, gd, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+      - name: Install PHPStan (tools/phpstan, separate from the committed vendor/)
+        run: composer install --no-interaction --no-progress --prefer-dist -d tools/phpstan
+      - name: Analyse (new errors fail; upstream ones are in phpstan-baseline.neon)
+        run: php -d memory_limit=1G tools/phpstan/vendor/bin/phpstan analyse --no-progress --error-format=github

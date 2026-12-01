@@ -1,0 +1,64 @@
+# Local development environment. Not for production.
+# Usage: make up / make seed (see Makefile). Values come from .env (copy of .env.example).
+name: dipsbooking
+
+services:
+  app:
+    build: docker/php
+    image: dipsbooking-php:8.3
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.0
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_DATABASE:-dipsbooking}
+      MYSQL_USER: ${DB_USERNAME:-dipsbooking}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dipsbooking}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+  # One-off tooling container for `make test`: scripts/test-isolated.php starts its own
+  # disposable MySQL container and requires it on 127.0.0.1, hence host networking
+  # and the Docker socket. Never touches the development database above.
+  tools:
+    image: dipsbooking-php:8.3
+    profiles: ["tools"]
+    network_mode: host
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  mysql-data:
