@@ -60,8 +60,23 @@ final class AdminSession
         return $this->send($path, $data);
     }
 
+    /**
+     * Multipart form post with file uploads.
+     *
+     * @param array<string, string> $fields
+     * @param array<string, array{path: string, mime: string, name: string}> $files
+     * @return array{code: int, body: string, location: string}
+     */
+    public function postMultipart(string $path, array $fields, array $files): array
+    {
+        foreach ($files as $field => $file) {
+            $fields[$field] = new \CURLFile($file['path'], $file['mime'], $file['name']);
+        }
+        return $this->send($path, $fields, true);
+    }
+
     /** @return array{code: int, body: string, location: string} */
-    private function send(string $path, ?array $data): array
+    private function send(string $path, ?array $data, bool $multipart = false): array
     {
         // The admin group allows 120 requests a minute per IP; this suite walks every route.
         Database::execute('DELETE FROM `rate_limits`');
@@ -77,7 +92,7 @@ final class AdminSession
         ];
         if ($data !== null) {
             $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = http_build_query($data);
+            $options[CURLOPT_POSTFIELDS] = $multipart ? $data : http_build_query($data);
         }
         curl_setopt_array($curl, $options);
         $raw = (string) curl_exec($curl);

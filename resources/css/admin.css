@@ -6924,6 +6924,10 @@
 /* Business context and disclosure actions stay in the existing permission scope. */
 .vb-sidebar-context { display: block; padding: var(--space-3); margin-bottom: var(--space-2); color: var(--vb-text-primary); font-size: var(--vb-text-sm); font-weight: 600; overflow-wrap: anywhere; text-decoration: none; border-bottom: 1px solid var(--vb-border-subtle); }
 .vb-topbar-context { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vb-text-secondary); font-size: var(--vb-text-sm); text-decoration: none; }
+/* Per-business branding: --tenant-brand is set inline only for a customised colour. */
+.vb-sidebar-context-branded { border-inline-start: 3px solid var(--tenant-brand); padding-inline-start: calc(var(--space-3) - 3px); }
+.vb-sidebar-context-logo { display: block; width: auto; max-width: 100%; max-height: 2.5rem; margin-bottom: var(--space-2); object-fit: contain; }
+.vb-topbar-context-logo { display: inline-block; width: auto; max-width: 4rem; height: 1.25rem; margin-inline-end: var(--space-2); vertical-align: middle; object-fit: contain; }
 .vb-topbar-context::after { content: '/'; color: var(--vb-text-tertiary); margin-inline-start: var(--space-3); }
 .vb-topbar-left { min-width: 0; }
 .vb-topbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
