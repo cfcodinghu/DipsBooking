@@ -42,14 +42,17 @@ final class PublicBookingUtcContractTest extends TestCase
         $repeated = $amsterdam['repeated_start'];
         $midnight = $amsterdam['date'] . ' 00:00:00';
         $newYork = DstTransitions::nextFallBack('America/New_York')['repeated_start'];
+        $sydney = DstTransitions::nextFallBack('Australia/Sydney')['repeated_start'];
+        // A Saturday well away from any clock change, as is the reschedule a week later.
+        $normal = DstTransitions::nextOrdinaryDay('Europe/Amsterdam', 6)['date'];
 
         return [
             // R-30 min (still summer time) to R+30 min (inside the repeated hour)
             'timeslot Amsterdam persisted end ambiguity' => ['timeslot', 'Europe/Amsterdam', DstTransitions::wall($repeated, -30), DstTransitions::wall($repeated, 30), 60],
-            'timeslot Sydney overlap' => ['timeslot', 'Australia/Sydney', '2027-04-04 02:30:00', '2027-04-04 03:00:00', 30],
             // Second half of the repeated hour
+            'timeslot Sydney overlap' => ['timeslot', 'Australia/Sydney', DstTransitions::wall($sydney, 30), DstTransitions::wall($sydney, 60), 30],
             'timeslot New York overlap' => ['timeslot', 'America/New_York', DstTransitions::wall($newYork, 30), DstTransitions::wall($newYork, 60), 30],
-            'normal timeslot' => ['timeslot', 'Europe/Amsterdam', '2026-12-12 10:30:00', '2026-12-12 11:00:00', 30],
+            'normal timeslot' => ['timeslot', 'Europe/Amsterdam', $normal . ' 10:30:00', $normal . ' 11:00:00', 30],
             'capacity overlap' => ['capacity', 'Europe/Amsterdam', DstTransitions::wall($repeated, 30), DstTransitions::wall($repeated, 60), 30],
             // Check-in the day before, check-out the day after the change
             'resource spans offset change' => ['resource', 'Europe/Amsterdam', DstTransitions::wall($midnight, -1440), DstTransitions::wall($midnight, 1440), 30],

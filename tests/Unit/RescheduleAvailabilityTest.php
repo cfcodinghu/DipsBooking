@@ -254,16 +254,21 @@ final class RescheduleAvailabilityTest extends TestCase
         // The second half of the repeated hour on the next fall-back night.
         // East of UTC PHP reads it as the second pass (offset after the
         // change), west of UTC as the first pass (offset before it).
-        $amsterdam = DstTransitions::nextFallBack('Europe/Amsterdam');
-        $amsterdamStart = DstTransitions::wall($amsterdam['repeated_start'], 30);
-        $newYork = DstTransitions::nextFallBack('America/New_York');
-        $newYorkStart = DstTransitions::wall($newYork['repeated_start'], 30);
+        $overlap = static function (string $timezone, bool $secondPass): array {
+            $fallBack = DstTransitions::nextFallBack($timezone);
+            $start = DstTransitions::wall($fallBack['repeated_start'], 30);
+
+            return [$timezone, $fallBack['date'], substr($start, 11, 5), substr(DstTransitions::wall($start, 30), 11, 5),
+                DstTransitions::utc($start, $fallBack[$secondPass ? 'offset_after' : 'offset_before'])];
+        };
+        // A Saturday well away from any clock change.
+        $normal = DstTransitions::nextOrdinaryDay('Europe/Amsterdam', 6);
 
         return [
-            'Amsterdam overlap' => ['Europe/Amsterdam', $amsterdam['date'], substr($amsterdamStart, 11, 5), substr(DstTransitions::wall($amsterdamStart, 30), 11, 5), DstTransitions::utc($amsterdamStart, $amsterdam['offset_after'])],
-            'Sydney overlap' => ['Australia/Sydney', '2027-04-04', '02:30', '03:00', '2027-04-03T16:30:00Z'],
-            'New York overlap' => ['America/New_York', $newYork['date'], substr($newYorkStart, 11, 5), substr(DstTransitions::wall($newYorkStart, 30), 11, 5), DstTransitions::utc($newYorkStart, $newYork['offset_before'])],
-            'normal date' => ['Europe/Amsterdam', '2026-12-12', '10:30', '11:00', '2026-12-12T09:30:00Z'],
+            'Amsterdam overlap' => $overlap('Europe/Amsterdam', true),
+            'Sydney overlap' => $overlap('Australia/Sydney', true),
+            'New York overlap' => $overlap('America/New_York', false),
+            'normal date' => ['Europe/Amsterdam', $normal['date'], '10:30', '11:00', DstTransitions::utc($normal['date'] . ' 10:30:00', $normal['offset'])],
         ];
     }
 
@@ -337,10 +342,21 @@ final class RescheduleAvailabilityTest extends TestCase
 
     public static function springGaps(): array
     {
+        // The next spring-forward day. At least 9 days ahead, so the recurring
+        // event that starts one week earlier also starts in the future.
+        $gap = static function (string $timezone): array {
+            $spring = DstTransitions::nextSpringForward($timezone, 9);
+            if (substr($spring['skipped_start'], 11) !== '02:00:00') {
+                throw new \LogicException("These tests assume a 02:00–03:00 gap; {$timezone} skips from {$spring['skipped_start']}.");
+            }
+
+            return [$timezone, $spring['date']];
+        };
+
         return [
-            'Amsterdam' => ['Europe/Amsterdam', '2027-03-28'],
-            'Sydney' => ['Australia/Sydney', '2027-10-03'],
-            'New York' => ['America/New_York', '2027-03-14'],
+            'Amsterdam' => $gap('Europe/Amsterdam'),
+            'Sydney' => $gap('Australia/Sydney'),
+            'New York' => $gap('America/New_York'),
         ];
     }
 
