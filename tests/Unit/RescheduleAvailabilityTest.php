@@ -14,6 +14,7 @@ use App\Engine\ResourceCalculator;
 use App\Engine\TimeSlotCalculator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\DstTransitions;
 
 final class RescheduleAvailabilityTest extends TestCase
 {
@@ -250,11 +251,24 @@ final class RescheduleAvailabilityTest extends TestCase
 
     public static function canonicalSlotTimes(): array
     {
+        // The second half of the repeated hour on the next fall-back night.
+        // East of UTC PHP reads it as the second pass (offset after the
+        // change), west of UTC as the first pass (offset before it).
+        $overlap = static function (string $timezone, bool $secondPass): array {
+            $fallBack = DstTransitions::nextFallBack($timezone);
+            $start = DstTransitions::wall($fallBack['repeated_start'], 30);
+
+            return [$timezone, $fallBack['date'], substr($start, 11, 5), substr(DstTransitions::wall($start, 30), 11, 5),
+                DstTransitions::utc($start, $fallBack[$secondPass ? 'offset_after' : 'offset_before'])];
+        };
+        // A Saturday well away from any clock change.
+        $normal = DstTransitions::nextOrdinaryDay('Europe/Amsterdam', 6);
+
         return [
-            'Amsterdam overlap' => ['Europe/Amsterdam', '2026-10-25', '02:30', '03:00', '2026-10-25T01:30:00Z'],
-            'Sydney overlap' => ['Australia/Sydney', '2027-04-04', '02:30', '03:00', '2027-04-03T16:30:00Z'],
-            'New York overlap' => ['America/New_York', '2026-11-01', '01:30', '02:00', '2026-11-01T05:30:00Z'],
-            'normal date' => ['Europe/Amsterdam', '2026-12-12', '10:30', '11:00', '2026-12-12T09:30:00Z'],
+            'Amsterdam overlap' => $overlap('Europe/Amsterdam', true),
+            'Sydney overlap' => $overlap('Australia/Sydney', true),
+            'New York overlap' => $overlap('America/New_York', false),
+            'normal date' => ['Europe/Amsterdam', $normal['date'], '10:30', '11:00', DstTransitions::utc($normal['date'] . ' 10:30:00', $normal['offset'])],
         ];
     }
 
@@ -282,28 +296,38 @@ final class RescheduleAvailabilityTest extends TestCase
 
     public function test_event_occurrence_utc_uses_full_overnight_end_date(): void
     {
+        // An overnight summer-time event two nights before the next fall-back.
+        $fallBack = DstTransitions::nextFallBack('Europe/Amsterdam');
+        $start = DstTransitions::wall($fallBack['date'] . ' 23:30:00', -2 * 1440);
+        $end = DstTransitions::wall($fallBack['date'] . ' 02:30:00', -1440);
         Database::execute("UPDATE tenants SET timezone = 'Europe/Amsterdam', max_advance_days = 730");
-        Database::execute("UPDATE events SET start_datetime = '2026-10-23 23:30:00', end_datetime = '2026-10-24 02:30:00'");
+        Database::execute('UPDATE events SET start_datetime = ?, end_datetime = ?', [$start, $end]);
         $list = $this->read('events', []);
         $detail = $this->read('eventDetail', [], 'event');
         foreach ([$list['events'][0], $detail['event']] as $event) {
-            $this->assertSame('2026-10-24 02:30:00', $event['end_datetime']);
+            $this->assertSame($end, $event['end_datetime']);
             $this->assertArrayHasKey('start_utc', $event);
-            $this->assertSame('2026-10-23T21:30:00Z', $event['start_utc']);
-            $this->assertSame('2026-10-24T00:30:00Z', $event['end_utc']);
+            $this->assertSame(DstTransitions::utc($start, $fallBack['offset_before']), $event['start_utc']);
+            $this->assertSame(DstTransitions::utc($end, $fallBack['offset_before']), $event['end_utc']);
         }
     }
 
     public static function eventInstanceDates(): array
     {
-        return ['one-off' => [false, '2026-10-24'], 'recurring across DST' => [true, '2026-10-31']];
+        // The night of the next fall-back, and the same event one week later.
+        $eve = DstTransitions::wall(DstTransitions::nextFallBack('Europe/Amsterdam')['date'] . ' 00:00:00', -1440);
+
+        return ['one-off' => [false, substr($eve, 0, 10)], 'recurring across DST' => [true, substr(DstTransitions::wall($eve, 7 * 1440), 0, 10)]];
     }
 
     #[DataProvider('eventInstanceDates')]
     public function test_events_preserve_configured_end_clock_and_calendar_day_offset_across_fall_back(bool $recurring, string $date): void
     {
+        $fallBack = DstTransitions::nextFallBack('Europe/Amsterdam');
+        $start = DstTransitions::wall($fallBack['date'] . ' 23:30:00', -1440);
+        $end = $fallBack['date'] . ' 02:30:00';
         Database::execute("UPDATE tenants SET timezone = 'Europe/Amsterdam', max_advance_days = 730");
-        Database::execute("UPDATE events SET start_datetime = '2026-10-24 23:30:00', end_datetime = '2026-10-25 02:30:00', is_recurring = ?, rrule = ?", [(int) $recurring, $recurring ? 'FREQ=WEEKLY;COUNT=3' : null]);
+        Database::execute('UPDATE events SET start_datetime = ?, end_datetime = ?, is_recurring = ?, rrule = ?', [$start, $end, (int) $recurring, $recurring ? 'FREQ=WEEKLY;COUNT=3' : null]);
         $endDate = (new \DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
         $list = $this->read('events', []);
         $detail = $this->read('eventDetail', ['date' => $date], 'event');
@@ -318,10 +342,21 @@ final class RescheduleAvailabilityTest extends TestCase
 
     public static function springGaps(): array
     {
+        // The next spring-forward day. At least 9 days ahead, so the recurring
+        // event that starts one week earlier also starts in the future.
+        $gap = static function (string $timezone): array {
+            $spring = DstTransitions::nextSpringForward($timezone, 9);
+            if (substr($spring['skipped_start'], 11) !== '02:00:00') {
+                throw new \LogicException("These tests assume a 02:00–03:00 gap; {$timezone} skips from {$spring['skipped_start']}.");
+            }
+
+            return [$timezone, $spring['date']];
+        };
+
         return [
-            'Amsterdam' => ['Europe/Amsterdam', '2027-03-28'],
-            'Sydney' => ['Australia/Sydney', '2027-10-03'],
-            'New York' => ['America/New_York', '2027-03-14'],
+            'Amsterdam' => $gap('Europe/Amsterdam'),
+            'Sydney' => $gap('Australia/Sydney'),
+            'New York' => $gap('America/New_York'),
         ];
     }
 

@@ -53,6 +53,19 @@ npm run dev               # Vite HMR (http://localhost:5173)
 
 Web szerver (Herd/Valet, Apache vagy Nginx) document root-ja a `public/` legyen; az alkalmazás csak domain/subdomain gyökerén fut, alkönyvtárban nem. Demo mód: `touch .demo` / `rm .demo`.
 
+### Docker (ajánlott lokális környezet)
+
+```bash
+make up        # .env létrehozása .env.example-ből, PHP 8.3-fpm + Nginx + MySQL 8 + Mailpit indítása
+make seed      # migrációk + "Teszt Vállalkozás A/B" (scripts/seed-dev.php, csak APP_ENV=local)
+make migrate   # függő migrációk futtatása (scripts/migrate.php)
+make test      # PHPUnit eldobható MySQL-en (tools konténer saját Docker daemonnal, dind)
+make lint      # php -l minden PHP fájlra + PHPStan (level 5, phpstan-baseline.neon)
+make shell / make logs / make down
+```
+
+App: http://localhost:8080 · Mailpit: http://localhost:8025 · MySQL a hostról: `127.0.0.1:3307`. Seed fiókok (jelszó: `DipsTeszt2026`): `admin@dipsbooking.test` (operátor), `tulajdonos@teszt-a.test`, `menedzser@teszt-a.test`, `tulajdonos@teszt-b.test`, `menedzser@teszt-b.test`. A munkatársak `staff` rekordok, a VoxelBooking-ban nincs saját belépésük. Windows-on a `make` Git Bash-ből vagy WSL-ből fut. A PHPStan a `tools/phpstan/` alatt külön van telepítve, a commitolt `vendor/` nem változik; a baseline csak akkor generálható újra (`make phpstan-baseline`), ha egy bejegyzést javítottunk.
+
 ## Tesztek és ellenőrzések
 
 ```bash
@@ -71,7 +84,7 @@ python3 scripts/audit-i18n.py --include-api         # minden UI szöveg fordít�
 python3 scripts/audit-css-tokens.py                 # csak kanonikus design tokenek a CSS-ben
 ```
 
-A `tests/bootstrap.php` szándékosan nem tölti be a checkout `.env`-jét; a `vendor/bin/phpunit` közvetlen futtatása nem támogatott. A `demo-seed-mysql.php` táblákat dob el — normál adatbázison tilos futtatni. CI: `.github/workflows/verify.yml` (PHP 8.3/MySQL 8.0 és PHP 8.5/MySQL 8.4).
+A `tests/bootstrap.php` szándékosan nem tölti be a checkout `.env`-jét; a `vendor/bin/phpunit` közvetlen futtatása nem támogatott. A `demo-seed-mysql.php` táblákat dob el — normál adatbázison tilos futtatni. CI: `.github/workflows/ci.yml` (PHP lint, PHPStan) és `.github/workflows/verify.yml` (auditok, JS tesztek, PHPUnit PHP 8.3/MySQL 8.0 és PHP 8.5/MySQL 8.4) — mindkettő fut minden PR-nél.
 
 ## Kódolási konvenciók
 

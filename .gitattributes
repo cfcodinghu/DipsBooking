@@ -1,0 +1,13 @@
+# Check out text files with LF on every OS. The parity ledger test hashes
+# route handler sources (tests/Support/ParityLedger.php), so CRLF working
+# copies on Windows fail it; LF also keeps shell and Docker files usable.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.db binary
+*.phar binary
