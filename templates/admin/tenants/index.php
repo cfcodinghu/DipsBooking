@@ -152,7 +152,7 @@ $currentSearch = $filters['search'] ?? '';
                                     <div class="vb-row-actions-menu" id="tenant-actions-menu-<?= htmlspecialchars($tenant['id'], ENT_QUOTES, 'UTF-8') ?>"
                                          role="menu" aria-labelledby="tenant-actions-<?= htmlspecialchars($tenant['id'], ENT_QUOTES, 'UTF-8') ?>" hidden>
                                         <a href="/admin/tenants/<?= htmlspecialchars($tenant['id'], ENT_QUOTES, 'UTF-8') ?>/edit"><i data-lucide="pencil" aria-hidden="true"></i><?= __('admin.common.edit') ?></a>
-                                        <button type="button" class="vb-copy-btn" @click="copyBookingUrl" data-copy-url="<?= htmlspecialchars(($_SERVER['REQUEST_SCHEME'] ?? 'https') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/book/' . $tenant['slug'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="button" class="vb-copy-btn" @click="copyBookingUrl" data-copy-url="<?= htmlspecialchars(app_url('/book/' . $tenant['slug']), ENT_QUOTES, 'UTF-8') ?>">
                                             <span class="vb-copy-icon"><i data-lucide="copy" aria-hidden="true"></i></span><span class="vb-copy-check"><i data-lucide="check" aria-hidden="true"></i></span><?= __('admin.common.copy_booking_url') ?>
                                         </button>
                                         <form method="POST" action="/admin/tenants/<?= htmlspecialchars($tenant['id'], ENT_QUOTES, 'UTF-8') ?>/impersonate">

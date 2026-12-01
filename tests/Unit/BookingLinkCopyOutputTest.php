@@ -28,9 +28,28 @@ final class BookingLinkCopyOutputTest extends TestCase
             self::$helpersLoaded = true;
         }
 
-        // Minimal $_SERVER for URL generation
-        $_SERVER['REQUEST_SCHEME'] = 'https';
-        $_SERVER['HTTP_HOST'] = 'voxelbooking-app.test';
+        // Links come from APP_URL; a different request Host must not reach them.
+        $this->priorAppUrl = $_ENV['APP_URL'] ?? null;
+        $this->priorHost = $_SERVER['HTTP_HOST'] ?? null;
+        $_ENV['APP_URL'] = 'https://voxelbooking-app.test';
+        $_SERVER['HTTP_HOST'] = 'attacker.example';
+    }
+
+    private ?string $priorAppUrl = null;
+    private ?string $priorHost = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->priorAppUrl === null) {
+            unset($_ENV['APP_URL']);
+        } else {
+            $_ENV['APP_URL'] = $this->priorAppUrl;
+        }
+        if ($this->priorHost === null) {
+            unset($_SERVER['HTTP_HOST']);
+        } else {
+            $_SERVER['HTTP_HOST'] = $this->priorHost;
+        }
     }
 
     /**

@@ -32,13 +32,17 @@ function env(string $key, string $default = ''): string
 /**
  * Get the application base URL.
  *
- * Host resolution: SERVER_NAME (set by server config, not the request)
- * is the trusted primary source. HTTP_HOST is used only as a fallback
- * and is validated against a strict hostname pattern to prevent Host
- * header poisoning in password-reset and magic-link emails.
+ * APP_URL is the trusted source of the public origin. The client-sent Host
+ * header (HTTP_HOST) is never used, so a forged Host cannot poison links in
+ * login, invitation or booking emails, redirects or generated documents.
  *
- * Scheme resolution: HTTPS server var → X-Forwarded-Proto (only when
- * TRUSTED_PROXIES env is set) → FORCE_HTTPS env → fallback to http.
+ * Without APP_URL a production install (any APP_ENV other than local,
+ * development, dev, testing, test or staging, an empty one included) fails
+ * closed with a RuntimeException. Non-production falls back to SERVER_NAME
+ * (server config) or localhost.
+ *
+ * Fallback scheme: HTTPS server var → X-Forwarded-Proto (only when
+ * TRUSTED_PROXIES env is set) → FORCE_HTTPS env → http.
  */
 function app_url(string $path = ''): string
 {
@@ -53,6 +57,9 @@ function app_url(string $path = ''): string
             return $configured . ($path === '' ? '' : '/' . ltrim($path, '/'));
         }
         throw new \RuntimeException('APP_URL must be an HTTP(S) origin.');
+    }
+    if (!app_env_is_non_production()) {
+        throw new \RuntimeException('APP_URL must be set in production; links are never built from the request Host header.');
     }
     // Scheme: prefer server-level HTTPS flag
     $isHttps = ($_SERVER['HTTPS'] ?? '') === 'on';
@@ -69,12 +76,10 @@ function app_url(string $path = ''): string
 
     $scheme = $isHttps ? 'https' : 'http';
 
-    // Host: prefer SERVER_NAME (set by server config, not user-controllable)
-    // Fall back to HTTP_HOST only after strict validation
-    $host = $_SERVER['SERVER_NAME'] ?? '';
-
+    // Host: SERVER_NAME comes from server config; the client-sent Host header is never trusted.
+    $host = (string) ($_SERVER['SERVER_NAME'] ?? '');
     if ($host === '') {
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = 'localhost';
     }
 
     // Validate: hostname must be alphanumeric/dots/hyphens with optional port
@@ -93,6 +98,17 @@ function app_url(string $path = ''): string
     }
 
     return $base . '/' . ltrim($path, '/');
+}
+
+/**
+ * Whether APP_ENV names a non-production environment. Empty or unknown values
+ * count as production, so an install without APP_ENV fails closed.
+ */
+function app_env_is_non_production(): bool
+{
+    $env = strtolower(trim((string) ($_ENV['APP_ENV'] ?? '')));
+
+    return in_array($env, ['local', 'development', 'dev', 'testing', 'test', 'staging'], true);
 }
 
 /**

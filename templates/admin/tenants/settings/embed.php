@@ -24,9 +24,7 @@ if ($raw !== '' && $raw !== null) {
 }
 
 // Build embed code snippet
-$proto  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$origin = $proto . '://' . $host;
+$origin = app_url();
 $slug   = $tenant['slug'] ?? '';
 
 $brandColor     = $tenant['brand_color'] ?? '#4F46E5';

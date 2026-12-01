@@ -115,10 +115,9 @@ final class EmbedController
                 ->body('/* VoxelBooking: tenant not found */');
         }
 
-        // Determine the installation origin from the request
-        $proto  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $origin = $proto . '://' . $host;
+        // Installation origin from APP_URL: the script is publicly cacheable, so a forged Host must not reach it.
+        // Custom domains (docs/WEBSITE-MODEL.md 2.5) will hook in here with a verified-host lookup.
+        $origin = app_url();
 
         $js = $this->generateWidgetScript($slug, $origin);
 

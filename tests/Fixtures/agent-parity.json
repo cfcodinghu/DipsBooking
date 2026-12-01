@@ -2307,7 +2307,7 @@
     },
     "GET /embed/{slug}.js": {
       "handler": "App\\Controllers\\Booking\\EmbedController::script",
-      "source_hash": "edfecb3c5074404696ad0c63293c45552901958262357f5a6b49bb154ce5dc50",
+      "source_hash": "a1ad9f03a1ce2cf3000f5a7eb5cadbe9e922442534dab957f759bfe557d823bb",
       "disposition": "operation",
       "operations": [
         "business_embed_get"

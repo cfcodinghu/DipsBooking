@@ -41,7 +41,8 @@ final class SecurityMiddleware
 
         // HTTPS redirect
         if ($forceHttps && !$request->isSecure()) {
-            $url = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $request->path();
+            // Target host from APP_URL, never the client-sent Host header (open redirect / cache poisoning).
+            $url = preg_replace('#^http://#i', 'https://', app_url()) . $request->path();
 
             return Response::redirect($url, 301);
         }

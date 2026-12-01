@@ -38,7 +38,7 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | B2 | Telepítő varázsló lefutott (adatbázis, migrációk, operátori fiók) | Üzemeltető | Operátori belépés működik; létezik a `storage/keys/agent-payload.key` | Igen | RB 6.3 |
 | B3 | `APP_ENV=production` kézzel beírva (a varázsló nem írja) | Üzemeltető | A `.env`-ben szerepel | Igen | RB 7, 11 |
 | B4 | `APP_DEBUG=false`, `APP_TIMEZONE=UTC`, `APP_LOCALE=hu`, `FORCE_HTTPS=true` | Üzemeltető | A `.env` a RB 7. pont mintájával egyezik | Igen | RB 7 |
-| B5 | `APP_URL=https://<domain>`, csak origin (útvonal nélkül) | Üzemeltető | Egy e-mailben kapott link a helyes domainre mutat | Igen | RB 7 |
+| B5 | `APP_URL=https://<domain>`, csak origin (útvonal nélkül) — **kötelező**: nélküle élesben minden linképítés hibát dob, a `Host` fejlécre nincs visszaesés (host-fejléc mérgezés elleni védelem) | Üzemeltető | A `.env`-ben szerepel; egy hamis `Host` fejléccel kért belépési link e-mailje is `https://<domain>`-ra mutat | Igen | RB 7, DEPLOY-NOTES „`APP_URL`” |
 | B6 | `SOURCE_URL` a ténylegesen futó kód forrására mutat (AGPL §13) | Üzemeltető | Az admin oldalsáv és a foglalási oldal lábléce a fork elérhető forrására visz | Igen | RB 7, CLAUDE.md 6. szabály |
 | B7 | `AGENT_API_V1_ENABLED` nincs bekapcsolva | Üzemeltető | `https://<domain>/api/agent/v1/schema` → 404 | Igen | D1 |
 | B8 | `TRUSTED_PROXIES` csak reverse proxy / CDN esetén | Üzemeltető | Proxy nélkül nincs beállítva | Nem | RB 7 |
@@ -46,6 +46,7 @@ Jogi és adatvédelmi tételeknél (F) a lista csak jelzi a teendőt, tartalmi v
 | B10 | A seed és a demo soha nem fut: nincs `.demo`; `seed-dev.php`, `demo-seed*.php`, `test-isolated.php`, `make` nem fut a szerveren | Üzemeltető | `ls -a` nem mutat `.demo`-t; a telepítési jegyzőkönyvben nincs ilyen parancs | Igen | RB 4, 7 |
 | B11 | Cron 5 percenként (`/cron/run?token=…`), a crontab mások által nem olvasható | Üzemeltető | Az Ütemező oldalon a legutóbbi futás ideje frissül | Igen | RB 9 |
 | B12 | Folyamat arra, ha élesben a `main`-től eltérő kód (hotfix) fut: annak forrása is közzétéve | Fejlesztő + Üzemeltető | Leírt folyamat (címke/ág a forkban) | Nem — induláskor a `main` fut (B1), a forrását a B6 közzéteszi; a folyamat az első hotfix előtt kell | RB 7, NyK 8 |
+| B13 | `X-Forwarded-Proto` megbízhatósága: a `Request::isSecure` ennek a fejlécnek ellenőrzés nélkül hisz | Üzemeltető | Az alkalmazás csak az Nginxen át érhető el (a PHP-FPM unix socketen vagy csak localhoston / belső hálózaton hallgat); az Nginx mindig felülírja az `X-Forwarded-Proto` és `X-Forwarded-For` fejlécet (`fastcgi_param HTTP_X_FORWARDED_PROTO $scheme;`, `fastcgi_param HTTP_X_FORWARDED_FOR $remote_addr;`), a klienstől kapottat nem továbbítja — a DEPLOY-NOTES Nginx példája szerint | Igen | DEPLOY-NOTES „`X-Forwarded-Proto`”, RB 5 |
 
 ## C) Adatbázis
 
