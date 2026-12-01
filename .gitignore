@@ -62,3 +62,6 @@ docs/agent-api/evidence/matrix/*.xml
 
 # ── Local tooling (tools/*/composer.lock is committed) ──
 /tools/*/vendor/
+
+storage/backups/
+storage/restore-trash/
