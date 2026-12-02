@@ -40,3 +40,15 @@ Az `ARGS` változóval ugyanez `make test`-tel is megy: `make test ARGS="--filte
 
 - Ha egy megszakított futás után eldobható MySQL-konténer marad a dind-ben, a címkéje alapján azonosítható: `docker compose exec -e DOCKER_HOST=unix:///var/run/dind/docker.sock dind docker ps -a --filter label=voxelbooking.disposable-test`.
 - Ismert, nem javított tesztbukások: `docs/KNOWN-ISSUES.md`.
+
+## Gyakori hibák
+
+**500-as hiba foglaláskor, a felületen „Hiba történt a foglalás létrehozásakor”.** A naplóban (`storage/logs/app.log`, vagy ha az nem írható, `docker compose logs app`): `Booking creation failed {… "exception":"RuntimeException","message":"payload_key_missing" …}`.
+
+- **Ok:** a `storage/keys/agent-payload.key`-t a `Migrator` hozza létre (0700-s könyvtár, 0600-s fájl) azzal a felhasználóval, amelyik a migrációt futtatja. Ha ez root volt (pl. a régi `docker compose exec app php scripts/migrate.php` vagy `make seed`), a PHP-FPM (`www-data`) nem éri el a kulcsot, és a foglalás nem jön létre. Ugyanígy a root-tulajdonú `storage/logs/app.log`-ba a webszerver nem tud írni.
+- **Javítás** a konténerben:
+  ```bash
+  docker compose exec app chown -R www-data:www-data storage/keys storage/logs
+  ```
+- **Megelőzés:** a `make migrate`, `make seed` és `make seed-demo` már `www-data`-ként fut (`docker compose exec --user www-data app …`). Kézi parancsnál is így futtasd, ami a `storage/` alá vagy az adatbázisba ír.
+- Az `APP_URL` és a többi `.env`-érték kérésenként töltődik be; a `.env` módosítása után a konténert nem kell újraindítani.

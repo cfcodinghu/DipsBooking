@@ -15,7 +15,7 @@
 #   --retention-days N    Delete dipsbooking-*.tar.gz in DIR older than N days (default 14, 0 = keep all)
 #   --env-file FILE       .env to read DB_* from (default: <project>/.env)
 #
-# Docker dev stack:  docker compose exec app bash scripts/backup.sh
+# Docker dev stack:  docker compose exec --user www-data app bash scripts/backup.sh
 # Requires: php (CLI), mysqldump (MySQL or MariaDB client), tar, gzip, sha256sum.
 
 set -euo pipefail

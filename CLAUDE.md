@@ -38,6 +38,7 @@ storage/           logs/, cache/, sessions/, keys/ (titkosító kulcs!), demo/
 scripts/           Teszt-futtatók, auditok, release eszközök
 tests/             Unit/, Integration/ (+ Transport/), Support/, Fixtures/, js/, scripts/
 docs/agent-api/    Agent API release jegyzetek, parity ledger, bizonyítékok
+sites/             Statikus ügyfél-weboldal sablonok, a platformtól függetlenül (docs/WEBSITE-TEMPLATE.md)
 demo-seed.php      SQLite demo DB újragenerálása (sémának tükröznie kell a migrációkat)
 ```
 
@@ -58,6 +59,7 @@ Web szerver (Herd/Valet, Apache vagy Nginx) document root-ja a `public/` legyen;
 ```bash
 make up        # .env létrehozása .env.example-ből, PHP 8.3-fpm + Nginx + MySQL 8 + Mailpit indítása
 make seed      # migrációk + "Teszt Vállalkozás A/B" (scripts/seed-dev.php, csak APP_ENV=local)
+make seed-demo # "Szalon Minta" fodrász-demó (scripts/seed-demo-hairdresser.php, make seed után)
 make migrate   # függő migrációk futtatása (scripts/migrate.php)
 make test      # PHPUnit eldobható MySQL-en (tools konténer saját Docker daemonnal, dind)
 make lint      # php -l minden PHP fájlra + PHPStan (level 5, phpstan-baseline.neon)

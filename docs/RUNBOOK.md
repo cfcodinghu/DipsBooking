@@ -267,7 +267,7 @@ Napi cron a `<deploy>` felhasználónál (a `storage/backups` legyen írható sz
 
 **Külső tárolás.** A szerveren lévő mentés a szerver elvesztése ellen nem véd. Minden napi archívumot a mentés után egy másik szolgáltatónál / régióban lévő tárolóra kell másolni, titkosítva (pl. `rclone copy` vagy `restic` egy objektumtárolóra). A konkrét célt és eszközt lásd a nyitott kérdések között. Szempontok: a szerver csak írni tudjon a tárolóba, törölni ne (zsarolóvírus ellen); a külső tároló megőrzési ideje hosszabb a helyinél (pl. 30 nap napi + 12 havi).
 
-**Titkok külön mentése.** A `.env`-et és a `storage/keys/` tartalmát a telepítés után egyszer, illetve minden változásukkor titkosítva (pl. `gpg --symmetric`) egy jelszókezelőbe vagy külön tárolóba kell menteni, a napi mentésektől elkülönítve. A visszaállításhoz ugyanaz a `agent-payload.key` kell, amelyik a mentés idején élt.
+**Titkok külön mentése.** A `.env`-et és a `storage/keys/` tartalmát a telepítés után egyszer, illetve minden változásukkor titkosítva (pl. `gpg --symmetric`) egy jelszókezelőbe vagy külön tárolóba kell menteni, a napi mentésektől elkülönítve. A visszaállításhoz ugyanaz a `agent-payload.key` kell, amelyik a mentés idején élt. **Kulcs nélkül a dumpban lévő titkosított adatok (webhook-titkok, agent review-k) nem olvashatók vissza.** A kulcs ne kerüljön a napi mentéssel ugyanabba az archívumba vagy tárolóba: aki a mentést megszerzi, ne kapja meg vele a kulcsot is. A `scripts/backup.sh` ennek megfelelően a `storage/keys/`-t és a `.env`-et soha nem teszi az archívumba (csak a dumpot és a `public/uploads`-t).
 
 ## 11. Visszaállítás és visszaállítási próba
 
@@ -307,7 +307,7 @@ A jelszó egy 0600-s ideiglenes opciófájlban megy a kliensnek, sem a parancsso
 1. Cron leállítása (crontab sor kikommentezése), karbantartási ablak.
 2. Ha új szerver: 1–5. pont, a kód ugyanabból a verzióból (`git checkout <a MANIFEST app_version-jának megfelelő commit>`), a `.env` és a `storage/keys/` visszamásolása a titok-mentésből (`chmod 700 storage/keys`, tulajdonos `www-data`). **A kulcsot a visszaállítás és az első kérés előtt kell visszatenni.**
 3. `scripts/restore.sh <archívum> --allow-production` (új, üres adatbázisba), vagy a sérült adatbázisra `--wipe --allow-production`.
-4. `sudo chown -R www-data:www-data public/uploads`, majd `php scripts/migrate.php` (ha a kód újabb a mentésnél), `sudo systemctl reload php8.3-fpm`.
+4. `sudo chown -R www-data:www-data public/uploads`, majd `sudo -u www-data php scripts/migrate.php` (ha a kód újabb a mentésnél), `sudo systemctl reload php8.3-fpm`.
 5. Ellenőrzés: operátori belépés, egy vállalkozás foglalási oldala, logók, az **Admin → Rendszerbeállítások → Ütemező** oldalon a legutóbbi futás, a naplóban nincs `payload_key_lost`. Cron visszakapcsolása.
 
 **Visszaállítási próba (havonta, és minden nagyobb frissítés előtt):** soha nem az éles adatbázison, hanem egy eldobható példányon (külön VM, vagy a fejlesztői Docker-stack):
@@ -334,9 +334,10 @@ A frissítés forrása mindig a fork `main` ága. Az upstream (NowSquare/VoxelBo
    scripts/backup.sh                      # friss mentés közvetlenül a frissítés előtt
    git fetch origin && git status -sb     # tiszta munkafa, a main követi az origin/main-t
    git pull --ff-only origin main
-   php scripts/migrate.php                # "Applied N migration(s). Schema version A -> B."
+   sudo -u www-data php scripts/migrate.php   # "Applied N migration(s). Schema version A -> B."
    sudo systemctl reload php8.3-fpm
    ```
+   A migráció a PHP-FPM felhasználójaként (`www-data`) fusson, ne a `<deploy>` felhasználóval vagy rootként: a `Migrator` szükség esetén létrehozza a `storage/keys/agent-payload.key`-t (0700/0600), és a `storage/logs/app.log`-ba ír. Más tulajdonossal a webszerver nem olvassa a kulcsot (a foglalás `payload_key_missing` hibával 500-at ad), és nem írja a naplót.
    Ugyanezt végzi az **Admin → Frissítések** Git-útvonala is (fetch, `reset --hard` a követett ágra, majd migráció; piszkos munkafánál megáll). A **ZIP-feltöltéses** frissítést nem használjuk: egy upstream VoxelBooking ZIP felülírná a fork módosításait.
 4. **Utána:** foglalási oldal, admin belépés, Ütemező oldal ellenőrzése. Hiba esetén visszaállás: `git checkout <előző commit>` és, ha migráció is futott, visszaállítás a frissítés előtti mentésből (a `Migrator` csak előre fut, CLAUDE.md 3. szabály).
 

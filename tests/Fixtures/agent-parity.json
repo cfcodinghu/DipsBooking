@@ -2404,7 +2404,7 @@
     },
     "POST /api/{slug}/bookings": {
       "handler": "App\\Controllers\\Booking\\BookingApiController::createBooking",
-      "source_hash": "3d3e2b6c8f41720801363311080c5d5d4df2ec394af2f568f661b561bd7f83fb",
+      "source_hash": "3fa2d5b00cde296f0e62c004bb2ac52bc582f0be3d4c6e9896c05bcadc9929f9",
       "disposition": "operation",
       "operations": [
         "public_booking_create"

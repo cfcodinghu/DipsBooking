@@ -95,7 +95,11 @@ final class Logger
 
         $entry .= PHP_EOL;
 
-        file_put_contents(self::$logPath, $entry, FILE_APPEND | LOCK_EX);
+        // An unwritable log file must not hide the entry: fall back to PHP's
+        // error_log (stderr under PHP-FPM and the CLI, so `docker compose logs`).
+        if (@file_put_contents(self::$logPath, $entry, FILE_APPEND | LOCK_EX) === false) {
+            error_log('[app.log not writable] ' . rtrim($entry));
+        }
     }
 
     private static function rotate(): void
