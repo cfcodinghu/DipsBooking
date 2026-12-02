@@ -317,8 +317,15 @@ final class BookingApiController
             }
 
             return CustomerCapability::protect(Response::json($problem['body'], $problem['status']));
-        } catch (\Throwable) {
-            Logger::error('Booking creation failed', ['tenant_id' => $tenant['id']]);
+        } catch (\Throwable $error) {
+            // Class, message and location only: never the request input. A database
+            // error message can quote row values, so for PDO only the SQLSTATE is kept.
+            Logger::error('Booking creation failed', [
+                'tenant_id' => $tenant['id'],
+                'exception' => $error::class,
+                'message' => $error instanceof \PDOException ? 'SQLSTATE ' . $error->getCode() : $error->getMessage(),
+                'at' => basename($error->getFile()) . ':' . $error->getLine(),
+            ]);
             return CustomerCapability::protect(
                 Response::json(['error' => 'booking_failed', 'message' => __('booking.api.booking_failed')], 500)
             );
